@@ -2,5 +2,8 @@
 
 Dapper.DefaultTypeMap.MatchNamesWithUnderscores = true;
 
+DatabaseLogic databaseLogic = new DatabaseLogic();
+databaseLogic.CreateTables();
+
 Menu.Start();
 
