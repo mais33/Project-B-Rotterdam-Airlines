@@ -18,4 +18,10 @@ public class AirportAccess
         string sql = "SELECT id AS Id, city AS City, name AS Name FROM Airport WHERE id = @Id";
         return _connection.QueryFirstOrDefault<AirportModel>(sql, new { Id = id });
     }
+
+    public AirportModel GetByName(string name)
+    {
+        string sql = "SELECT id AS Id, city AS City, name AS Name FROM Airport WHERE name = @Name";
+        return _connection.QueryFirstOrDefault<AirportModel>(sql, new { Name = name });
+    }
 }

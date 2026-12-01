@@ -36,8 +36,12 @@ public class AirportLogic
 
     public AirportModel GetAirportById(Int64 id)
     {
-        List<AirportModel> airports = GetAirports();
-        return airports.Find(airport => airport.Id == id);
+        return _airportAccess.GetById(id);
+    }
+
+    public AirportModel GetAirportByName(string name)
+    {
+        return _airportAccess.GetByName(name);
     }
 
     
