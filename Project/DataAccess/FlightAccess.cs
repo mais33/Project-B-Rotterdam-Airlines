@@ -49,6 +49,22 @@ public class FlightAccess
         );
     }
 
+    public List<FlightModel> GetFlightsByDepartureAirport(Int64 airportId)
+    {
+        string sql = @"SELECT
+                        id AS Id,
+                        plane_id AS PlaneId,
+                        start_airport_id AS StartAirportId,
+                        destination_id AS DestinationId,
+                        price AS Price,
+                        arrival_datetime AS ArrivalDatetime,
+                        departure_datetime AS DepartureDatetime
+                    FROM Flight
+                    WHERE start_airport_id = @AirportId";
+
+        return _connection.Query<FlightModel>(sql, new { AirportId = airportId }).ToList();
+    }
+
     public void Update(FlightModel flight)
     {
         string sql = @"UPDATE Flight 

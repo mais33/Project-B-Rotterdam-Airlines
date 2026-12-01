@@ -16,6 +16,11 @@ public class FlightLogic
         return _access.GetById(id);
     }
 
+    public List<FlightModel> GetFlightsByDepartureAirport(Int64 airportId)
+    {
+        return _access.GetFlightsByDepartureAirport(airportId);
+    }
+
     public bool TryParseDate(string input, out DateTime date)
     {
         return DateLogic.TryReadDate(input, out date);

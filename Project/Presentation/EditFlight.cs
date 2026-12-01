@@ -1,3 +1,4 @@
+using System.Data.Common;
 using System.Net.Sockets;
 using System.Numerics;
 using System.Security.Cryptography.X509Certificates;
@@ -66,7 +67,7 @@ public class EditFlight
 
             if (choice == "1")
             {
-                List<FlightModel> flights = SearchFlightsByStartAirport();
+                List<FlightModel> flights = ChooseFlightsByStartAirport();
                 FlightsOverview(flights);
 
                 if (flights.Count > 0) AskEditFlight(flights);
@@ -86,21 +87,34 @@ public class EditFlight
         }
     }
 
-    public List<FlightModel> SearchFlightsByStartAirport()
+    public List<FlightModel> ChooseFlightsByStartAirport()
     {
         Console.Clear();
-        Console.WriteLine("Please enter starting airport you want to edit the flight from");
-        Console.WriteLine($"\nAvailable airports: {AvailableAirports()}");
+        Console.WriteLine();
+        Console.WriteLine("==================================================");
+        Console.WriteLine("                  AIRPORTS                        ");
+        Console.WriteLine("==================================================");
+        Console.WriteLine(AllAirportsOverview());
+        Console.WriteLine("Please enter the starting airport to see available flights");
 
-        string startAirport = Console.ReadLine().Trim().ToUpper() ?? "";
+        string choice = Console.ReadLine() ?? "";
+        List<FlightModel> allFlights = new();
 
-        List<FlightModel> allFlights = flightLogic.GetFlights();
+        if(int.TryParse(choice, out int airportId))
+        {
+            allFlights = flightLogic.GetFlightsByDepartureAirport(airportId);
+        }
+        else
+        {
+            Console.WriteLine();
+            Console.WriteLine("  > Invalid choice. Please choose a number from the list.");
+            Console.WriteLine();
+            Console.WriteLine("  Press any key to continue...");
+            Console.ReadKey();
+        }
 
-        List<FlightModel> flights = allFlights
-        .Where(f => airportLogic.GetDepartureCity(f).ToUpper() == startAirport)
-        .ToList();
 
-        return flights;
+        return allFlights;
     }
 
     
@@ -160,6 +174,8 @@ public class EditFlight
 
     public void EditMenu(FlightModel flight, PlaneModel plane)
     {
+        Console.Clear();
+
         bool selecting = true;
         if (flight is null || plane is null)
         {
@@ -172,9 +188,9 @@ public class EditFlight
             new ActionMenu("Plane", () => EditPlaneMenu(plane, flight)),
             new ActionMenu("Departure city", () => EditDeparturecity(flight)),
             new ActionMenu("Destination city", () => EditArrivalcity(flight)),
-            new ActionMenu("Price", () => Console.WriteLine("Change price logic here...")),
-            new ActionMenu("Arrival date/time", () => Console.WriteLine("Change arrival logic here...")),
-            new ActionMenu("Departure date/time", () => Console.WriteLine("Change departure time logic here...")),
+            new ActionMenu("Price", () => EditFlightPrice(flight)),
+            new ActionMenu("Arrival date/time", () => EditArrivalDateTime(flight)),
+            new ActionMenu("Departure date/time", () => EditDepartureDateTime(flight)),
             new ActionMenu("Return", () => selecting = false)
         };
 
@@ -212,7 +228,7 @@ public class EditFlight
     
     public void EditPlaneMenu(PlaneModel plane, FlightModel flight)
     {
-        Console.WriteLine($"  [1] Plane: {planeLogic.GetPlaneById(plane.Id).Name}, {planeLogic.GetPlaneById(plane.Id)?.Model}\n");
+        Console.WriteLine($" Current Plane: {planeLogic.GetPlaneById(plane.Id).Name}, {planeLogic.GetPlaneById(plane.Id)?.Model}\n");
 
         List<ActionMenu> menuOptions = new List<ActionMenu>
         {
@@ -327,38 +343,85 @@ public class EditFlight
 
         return airportsOverview;
     }
+    
+
+    public int? AskEditPrompt(string prompt)
+    {
+        while(true)
+        {
+            Console.Write(prompt);
+            ConsoleKeyInfo action = Console.ReadKey(true);
+            
+            if (action.Key == ConsoleKey.Escape)
+            {
+                return null; 
+            }
+
+            Console.Write(action.KeyChar); // without this line, first typed character will not show in terminal
+            string input = action.KeyChar + (Console.ReadLine() ?? ""); //add first key and rest of the input
+
+            if (int.TryParse(input, out int result))
+            {
+                return result;
+            }
+
+            Console.WriteLine("\n  > Invalid input. Please enter a valid number.");
+        }
+    }
+
+    public string? AskDateTimePrompt(string prompt)
+    {
+        while (true)
+        {
+            Console.Write(prompt);
+            ConsoleKeyInfo action = Console.ReadKey(true);
+            
+            if (action.Key == ConsoleKey.Escape)
+            {
+                return null; 
+            }
+
+            Console.Write(action.KeyChar); // without this line, first typed character will not show in terminal
+            string input = action.KeyChar + (Console.ReadLine() ?? ""); //add first key and rest of the input
+
+            if(DateLogic.TryReadDateTime(input, out DateTime validDateTime))
+            {
+                return DateLogic.DateTimeToText(validDateTime);
+            }
+            
+
+            Console.WriteLine("\n  > Invalid input. Please enter a valid dat/time.");
+        }
+    }
+
 
     public void EditPlane(FlightModel flight)
     {
-        string allPlanes = AllPlanesOverview();
         Console.Clear();
+        Console.WriteLine();
+        Console.WriteLine("==================================================");
+        Console.WriteLine("                    EDIT PLANE                    ");
+        Console.WriteLine("==================================================");
+        Console.WriteLine(AllAirportsOverview());
+        Console.WriteLine("--------------------------------------------------");
+        string allPlanes = AllPlanesOverview();
         Console.WriteLine(allPlanes);
 
         Console.WriteLine("--------------------------------------------------");
-        Console.Write("  Enter the ID of the new plane: ");
+        int? Id = AskEditPrompt(" Enter the ID of the new plane (or press Escape to return): ");
+        if (Id == null) return;
 
-        string input = Console.ReadLine() ?? "";
+        PlaneModel foundPlane = planeLogic.GetPlaneById(Id.Value); // .Value converts the ?int to int
 
-        if (int.TryParse(input, out int Id))
+        if (foundPlane != null)
         {
-            PlaneModel foundPlane = planeLogic.GetPlaneById(Id);
-
-            if (foundPlane != null)
-            {
-                flight.PlaneId = foundPlane.Id;
-
-                flightLogic.UpdateFlight(flight);
-
-                Console.WriteLine($"\n  > Successfully changed plane to {foundPlane.Name}!");
-            }
-            else
-            {
-                Console.WriteLine("\n  > Plane ID not found. No changes made.");
-            }
+            flight.PlaneId = foundPlane.Id;
+            flightLogic.UpdateFlight(flight);
+            Console.WriteLine($"\n  > Successfully changed plane to {foundPlane.Name}!");
         }
         else
         {
-            Console.WriteLine("\n  > Invalid input. Please enter a valid number.");
+            Console.WriteLine("\n  > Plane ID not found. No changes made.");
         }
 
         Console.WriteLine("\n  Press any key to continue...");
@@ -367,73 +430,126 @@ public class EditFlight
 
     public void EditDeparturecity(FlightModel flight)
     {
+        Console.Clear();
+        Console.WriteLine();
+        Console.WriteLine("==================================================");
+        Console.WriteLine("               EDIT DEPARTURE CITY                ");
+        Console.WriteLine("==================================================");
         Console.WriteLine(AllAirportsOverview());
         Console.WriteLine("--------------------------------------------------");
 
-        Console.Write("  Enter the ID of the new departure city: ");
-        string input = Console.ReadLine() ?? "";
+        int? Id = AskEditPrompt(" Enter the ID of the new departure city: (or press escape to return)");
+        if (Id == null) return;
 
+        AirportModel foundAirport = airportLogic.GetAirportById(Id.Value);
 
-        if (int.TryParse(input, out int Id))
+        if (foundAirport != null && foundAirport.Id != flight.StartAirportId)
         {
-            AirportModel foundAirport = airportLogic.GetAirportById(Id);
-
-            if (foundAirport != null && foundAirport.Id != flight.StartAirportId)
-            {
-                flight.StartAirportId = foundAirport.Id;
-
-                flightLogic.UpdateFlight(flight);
-
-                Console.WriteLine($"\n  > Successfully changed departure city to {foundAirport.City}!");
-            }
-            else
-            {
-                Console.WriteLine("\n  > Airport ID not found. No changes made.");
-            }
+            flight.StartAirportId = foundAirport.Id;
+            flightLogic.UpdateFlight(flight);
+            Console.WriteLine($"\n  > Successfully changed departure city to {foundAirport.City}!");
         }
         else
         {
-            Console.WriteLine("\n  > Invalid input. Please enter a valid number.");
+            Console.WriteLine("\n  > Airport ID not found. No changes made.");
         }
 
         Console.WriteLine("\n  Press any key to continue...");
-        Console.ReadKey();
-        
+        Console.ReadKey();    
     }
 
     public void EditArrivalcity(FlightModel flight)
     {
+        Console.Clear();
+        Console.WriteLine();
+        Console.WriteLine("==================================================");
+        Console.WriteLine("                EDIT ARRIVAL CITY                 ");
+        Console.WriteLine("==================================================");
         Console.WriteLine(AllAirportsOverview());
         Console.WriteLine("--------------------------------------------------");
 
-        Console.Write("  Enter the ID of the new arrival city: ");
-        string input = Console.ReadLine() ?? "";
+        int? Id = AskEditPrompt(" Enter the ID of the new arrival city: (or press escape to return)");
+        if (Id == null) return;
 
+        AirportModel foundAirport = airportLogic.GetAirportById(Id.Value);
 
-        if (int.TryParse(input, out int Id))
+        if (foundAirport != null)
         {
-            AirportModel foundAirport = airportLogic.GetAirportById(Id);
+            flight.DestinationId = foundAirport.Id;
 
-            if (foundAirport != null)
-            {
-                flight.DestinationId = foundAirport.Id;
+            flightLogic.UpdateFlight(flight);
 
-                flightLogic.UpdateFlight(flight);
-
-                Console.WriteLine($"\n  > Successfully changed arrival city to {foundAirport.City}!");
-            }
-            else
-            {
-                Console.WriteLine("\n  > Airport ID not found. No changes made.");
-            }
+            Console.WriteLine($"\n  > Successfully changed arrival city to {foundAirport.City}!");
         }
         else
         {
-            Console.WriteLine("\n  > Invalid input. Please enter a valid number.");
+            Console.WriteLine("\n  > Airport ID not found. No changes made.");
         }
 
         Console.WriteLine("\n  Press any key to continue...");
         Console.ReadKey();
-        
+    }
+
+    public void EditFlightPrice(FlightModel flight)
+    {
+        Console.Clear();
+        Console.WriteLine();
+        Console.WriteLine("==================================================");
+        Console.WriteLine("                    EDIT PRICE                    ");
+        Console.WriteLine("==================================================");   
+        Console.WriteLine($" Current flight price: €{flight.Price}");
+        Console.WriteLine("--------------------------------------------------");
+
+        int? newPrice = AskEditPrompt("  Enter a new price for this flight: (or press escape to return) ");
+        if (newPrice is null) return;
+
+        flight.Price = newPrice.Value;
+        flightLogic.UpdateFlight(flight);
+        Console.WriteLine($"\n  > Successfully changed flight price to €{flight.Price}!");
+
+        Console.WriteLine("\n  Press any key to continue...");
+        Console.ReadKey();   
+    }
+
+    public void EditArrivalDateTime(FlightModel flight)
+    {
+        Console.Clear();
+        Console.WriteLine();
+        Console.WriteLine("==================================================");
+        Console.WriteLine("              EDIT ARRIVAL DATE/TIME              ");
+        Console.WriteLine("==================================================");    
+        Console.WriteLine($" Current arrival date/time: {flight.ArrivalDatetime}");
+        Console.WriteLine("--------------------------------------------------");
+
+        string? newDateTime = AskDateTimePrompt("  Enter a new Arrival date/time (dd-mm-yyyy hh:mm) for this flight: (or press escape to return) ");
+        if (newDateTime is null) return;
+
+        flight.ArrivalDatetime = newDateTime;
+        flightLogic.UpdateFlight(flight);
+        Console.WriteLine($"\n  > Successfully changed arrival date/time to {flight.ArrivalDatetime}!");
+
+        Console.WriteLine("\n  Press any key to continue...");
+        Console.ReadKey();
+    }
+
+    public void EditDepartureDateTime(FlightModel flight)
+    {
+        Console.Clear();
+        Console.WriteLine();
+        Console.WriteLine("==================================================");
+        Console.WriteLine("             EDIT DEPARTURE DATE/TIME             ");
+        Console.WriteLine("==================================================");   
+        Console.WriteLine($" Current arrival date/time: {flight.DepartureDatetime}");
+        Console.WriteLine("--------------------------------------------------");
+
+        string? newDateTime = AskDateTimePrompt("  Enter a new Departure date/time (dd-mm-yyyy hh:mm) for this flight: (or press escape to return) ");
+        if (newDateTime is null) return;
+
+        flight.DepartureDatetime = newDateTime;
+        flightLogic.UpdateFlight(flight);
+        Console.WriteLine($"\n  > Successfully changed arrival date/time to {flight.ArrivalDatetime}!");
+
+        Console.WriteLine("\n  Press any key to continue...");
+        Console.ReadKey();
     }
 }
