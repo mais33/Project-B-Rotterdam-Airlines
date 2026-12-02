@@ -402,12 +402,9 @@ public class EditFlight
         Console.WriteLine("==================================================");
         Console.WriteLine("                    EDIT PLANE                    ");
         Console.WriteLine("==================================================");
-        Console.WriteLine(AllAirportsOverview());
+        Console.WriteLine(AllPlanesOverview());
         Console.WriteLine("--------------------------------------------------");
-        string allPlanes = AllPlanesOverview();
-        Console.WriteLine(allPlanes);
-
-        Console.WriteLine("--------------------------------------------------");
+        
         int? Id = AskEditPrompt(" Enter the ID of the new plane (or press Escape to return): ");
         if (Id == null) return;
 
