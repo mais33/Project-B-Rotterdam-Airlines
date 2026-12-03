@@ -64,7 +64,6 @@ public class FlightOverview
                 Console.WriteLine();
             }
         }
-
         Console.WriteLine("--------------------------------------------------");
     }
 }

@@ -419,7 +419,7 @@ public class EditFlight
             }
             
 
-            Console.WriteLine("\n  > Invalid input. Please enter a valid dat/time.");
+            Console.WriteLine("\n  > Invalid input. Please enter a valid date/time.");
         }
     }
 
@@ -439,9 +439,8 @@ public class EditFlight
 
         PlaneModel foundPlane = planeLogic.GetPlaneById(Id.Value); // .Value converts the ?int to int
 
-        if (foundPlane != null)
+        if (flightLogic.UpdateFlightPlane(flight, foundPlane))
         {
-            flight.PlaneId = foundPlane.Id;
             flightLogic.UpdateFlight(flight);
             Console.WriteLine($"\n  > Successfully changed plane to {foundPlane.Name}!");
         }
@@ -475,9 +474,8 @@ public class EditFlight
             Console.ReadKey();
             return;
         }
-        if (foundAirport != null && foundAirport.Id != flight.StartAirportId)
+        if (flightLogic.UpdateDepartureAirport(foundAirport, flight))
         {
-            flight.StartAirportId = foundAirport.Id;
             flightLogic.UpdateFlight(flight);
             Console.WriteLine($"\n  > Successfully changed departure city to {foundAirport.City}!");
         }
@@ -512,12 +510,9 @@ public class EditFlight
             Console.ReadKey();
             return;
         }
-        if (foundAirport != null)
+        if (flightLogic.UpdateArrivalAirport(foundAirport,flight))
         {
-            flight.DestinationId = foundAirport.Id;
-
             flightLogic.UpdateFlight(flight);
-
             Console.WriteLine($"\n  > Successfully changed arrival city to {foundAirport.City}!");
         }
         else
@@ -542,9 +537,11 @@ public class EditFlight
         int? newPrice = AskPricePrompt("  Enter a new price for this flight: (or press escape to return) ");
         if (newPrice is null) return;
 
-        flight.Price = newPrice.Value;
-        flightLogic.UpdateFlight(flight);
-        Console.WriteLine($"\n  > Successfully changed flight price to €{flight.Price}!");
+        if(flightLogic.UpdateFlightPrice(flight, newPrice))
+        {
+            flightLogic.UpdateFlight(flight);
+            Console.WriteLine($"\n  > Successfully changed flight price to €{flight.Price}!");   
+        }
 
         Console.WriteLine("\n  Press any key to continue...");
         Console.ReadKey();   
@@ -552,49 +549,77 @@ public class EditFlight
 
     public void EditArrivalDateTime(FlightModel flight)
     {
-        Console.Clear();
-        Console.WriteLine();
-        Console.WriteLine("==================================================");
-        Console.WriteLine("              EDIT ARRIVAL DATE/TIME              ");
-        Console.WriteLine("==================================================");    
-        Console.WriteLine($" Current arrival date/time: {flight.ArrivalDatetime}");
-        Console.WriteLine("--------------------------------------------------");
+        while(true)
+        {
+            Console.Clear();
+            Console.WriteLine();
+            Console.WriteLine("==================================================");
+            Console.WriteLine("              EDIT ARRIVAL DATE/TIME              ");
+            Console.WriteLine("==================================================");    
+            Console.WriteLine($" Current arrival date/time: {flight.ArrivalDatetime}");
+            Console.WriteLine($" Current Departure date/time: {flight.DepartureDatetime}");
+            Console.WriteLine("--------------------------------------------------");
 
-        string? newDateTime = AskDateTimePrompt("  Enter a new Arrival date/time (dd-mm-yyyy hh:mm) for this flight: (or press escape to return) ");
-        if (newDateTime is null) return;
+            string? newDateTime = AskDateTimePrompt("  Enter a new Arrival date/time (dd-mm-yyyy hh:mm) for this flight: (or press escape to return) ");
+            if (newDateTime is null) return;
+            OperationResult result = flightLogic.UpdateArrivalDateTime(flight, newDateTime);
 
-        flight.ArrivalDatetime = newDateTime;
-        flightLogic.UpdateFlight(flight);
-        Console.WriteLine($"\n  > Successfully changed arrival date/time to {flight.ArrivalDatetime}!");
-
-        Console.WriteLine("\n  Press any key to continue...");
-        Console.ReadKey();
+            if(result.Success)
+            {   
+                flightLogic.UpdateFlight(flight);
+                Console.WriteLine($"\n  > Successfully changed arrival date/time to {flight.ArrivalDatetime}!");
+                Console.WriteLine("\n  Press any key to continue...");
+                Console.ReadKey();
+                return;
+            }
+            else
+            {
+                Console.WriteLine($"\n{result.FailureMessage}");
+                Console.WriteLine("\n  Press any key to try again...");
+                Console.ReadKey();
+            }
+        }
     }
 
     public void EditDepartureDateTime(FlightModel flight)
     {
-        Console.Clear();
-        Console.WriteLine();
-        Console.WriteLine("==================================================");
-        Console.WriteLine("             EDIT DEPARTURE DATE/TIME             ");
-        Console.WriteLine("==================================================");   
-        Console.WriteLine($" Current arrival date/time: {flight.DepartureDatetime}");
-        Console.WriteLine("--------------------------------------------------");
+        while(true)
+        {
+            Console.Clear();
+            Console.WriteLine();
+            Console.WriteLine("==================================================");
+            Console.WriteLine("             EDIT DEPARTURE DATE/TIME             ");
+            Console.WriteLine("==================================================");   
+            Console.WriteLine($" Current Departure date/time: {flight.DepartureDatetime}");
+            Console.WriteLine($" Current arrival date/time: {flight.ArrivalDatetime}");
+            Console.WriteLine("--------------------------------------------------");
 
-        string? newDateTime = AskDateTimePrompt("  Enter a new Departure date/time (dd-mm-yyyy hh:mm) for this flight: (or press escape to return) ");
-        if (newDateTime is null) return;
+            string? newDateTime = AskDateTimePrompt("  Enter a new Departure date/time (dd-mm-yyyy hh:mm) for this flight: (or press escape to return) ");
+            if (newDateTime is null) return;
 
-        flight.DepartureDatetime = newDateTime;
-        flightLogic.UpdateFlight(flight);
-        Console.WriteLine($"\n  > Successfully changed arrival date/time to {flight.ArrivalDatetime}!");
+            OperationResult result = flightLogic.UpdateDepartureDateTime(flight, newDateTime);
 
-        Console.WriteLine("\n  Press any key to continue...");
-        Console.ReadKey();
+            if(result.Success)
+            {
+                flightLogic.UpdateFlight(flight);
+                Console.WriteLine($"\n  > Successfully changed arrival date/time to {flight.ArrivalDatetime}!");
+                Console.WriteLine("\n  Press any key to continue...");
+                Console.ReadKey();
+                return;
+            }
+            else
+            {
+                Console.WriteLine($"\n{result.FailureMessage}");
+                Console.WriteLine("\n  Press any key to try again...");
+                Console.ReadKey();
+            }
+
+        }
     }
 
     public bool IsValidFlightPrice(int? price)
     {
-        if(price < 15)
+        if(!flightLogic.IsValidFlightPrice(price))
         {
             Console.WriteLine("\n  > The price for a flight cannot be below €15,00");
             Console.WriteLine("\n  Press any key to continue...");
