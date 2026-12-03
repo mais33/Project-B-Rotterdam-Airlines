@@ -53,6 +53,17 @@ static class UserLogin
 
             if (acc != null)
             {
+                if(acc.IsBlocked)
+                {
+                    Console.WriteLine();
+                    Console.ForegroundColor = ConsoleColor.Red;
+                    Console.WriteLine("  > Cannot login, this account has been blocked");
+                    Console.ResetColor();
+                    Console.WriteLine();
+                    Console.WriteLine("  Press any key to continue...");
+                    Console.ReadKey();
+                    return;
+                }
                 if (acc.Role == UserRole.Admin)
                 {
                     Console.WriteLine();

@@ -369,6 +369,35 @@ public class EditFlight
         }
     }
 
+    public int? AskPricePrompt(string prompt)
+    {
+        while(true)
+        {
+            Console.Write(prompt);
+            ConsoleKeyInfo action = Console.ReadKey(true);
+            
+            if (action.Key == ConsoleKey.Escape)
+            {
+                return null; 
+            }
+
+            Console.Write(action.KeyChar); // without this line, first typed character will not show in terminal
+            string input = action.KeyChar + (Console.ReadLine() ?? ""); //add first key and rest of the input
+
+            if (int.TryParse(input, out int result))
+            {
+                if(IsValidFlightPrice(result))
+                {
+                    return result;
+                }
+                
+                continue;
+            }
+
+            Console.WriteLine("\n  > Invalid input. Please enter a valid number.");
+        }
+    }
+
     public string? AskDateTimePrompt(string prompt)
     {
         while (true)
@@ -439,7 +468,13 @@ public class EditFlight
         if (Id == null) return;
 
         AirportModel foundAirport = airportLogic.GetAirportById(Id.Value);
-
+        if(foundAirport.Id == flight.DestinationId)
+        {
+            Console.WriteLine("\n  > Departure city cannot be the same as the destination airport.");
+            Console.WriteLine("\n  Press any key to continue...");
+            Console.ReadKey();
+            return;
+        }
         if (foundAirport != null && foundAirport.Id != flight.StartAirportId)
         {
             flight.StartAirportId = foundAirport.Id;
@@ -470,6 +505,13 @@ public class EditFlight
 
         AirportModel foundAirport = airportLogic.GetAirportById(Id.Value);
 
+        if(foundAirport.Id == flight.StartAirportId)
+        {
+            Console.WriteLine("\n  > Arrival city cannot be the same as the starting airport.");
+            Console.WriteLine("\n  Press any key to continue...");
+            Console.ReadKey();
+            return;
+        }
         if (foundAirport != null)
         {
             flight.DestinationId = foundAirport.Id;
@@ -497,7 +539,7 @@ public class EditFlight
         Console.WriteLine($" Current flight price: €{flight.Price}");
         Console.WriteLine("--------------------------------------------------");
 
-        int? newPrice = AskEditPrompt("  Enter a new price for this flight: (or press escape to return) ");
+        int? newPrice = AskPricePrompt("  Enter a new price for this flight: (or press escape to return) ");
         if (newPrice is null) return;
 
         flight.Price = newPrice.Value;
@@ -548,5 +590,18 @@ public class EditFlight
 
         Console.WriteLine("\n  Press any key to continue...");
         Console.ReadKey();
+    }
+
+    public bool IsValidFlightPrice(int? price)
+    {
+        if(price < 15)
+        {
+            Console.WriteLine("\n  > The price for a flight cannot be below €15,00");
+            Console.WriteLine("\n  Press any key to continue...");
+            Console.ReadKey();
+            return false; 
+        }
+
+        return true;
     }
 }

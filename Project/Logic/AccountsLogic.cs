@@ -23,8 +23,12 @@ public class AccountsLogic
             var verification = _hasher.VerifyHashedPassword(acc, acc.Password, password);
             if(verification == PasswordVerificationResult.Success)
             {
-                CurrentAccount = acc;
-                return acc;     
+                if(!acc.IsBlocked)
+                {
+                    CurrentAccount = acc;    
+                }
+                
+                return acc;
             }
         }
         return null!;
