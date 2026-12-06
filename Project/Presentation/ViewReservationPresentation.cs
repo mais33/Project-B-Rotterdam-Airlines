@@ -6,7 +6,9 @@ public static class ViewReservationPresentation
     {
         if (account == null)
         {
-            Console.WriteLine("You must log in first.");
+            Console.Clear();
+            Console.WriteLine();
+            Console.WriteLine("  > You must log in first.");
             Pause();
             return;
         }
@@ -17,14 +19,17 @@ public static class ViewReservationPresentation
                 _logic.GetReservationDetailsForAccount(account.Id);
 
             Console.Clear();
-            Console.WriteLine("=== MY RESERVATIONS ===");
+            Console.WriteLine();
+            Console.WriteLine("==================================================");
+            Console.WriteLine("                 MY RESERVATIONS                  ");
+            Console.WriteLine("==================================================");
             Console.WriteLine();
 
             DisplayReservations(reservations);
         }
         catch (Exception)
         {
-            Console.WriteLine("Unable to load reservations.");
+            Console.WriteLine("  > Unable to load reservations.");
         }
 
         Pause();
@@ -38,7 +43,9 @@ public static class ViewReservationPresentation
              !string.Equals(account.Role.ToString(), "Administrator",
                 StringComparison.OrdinalIgnoreCase)))
         {
-            Console.WriteLine("Access denied. Admin only.");
+            Console.Clear();
+            Console.WriteLine();
+            Console.WriteLine("  > Access denied. Admin only.");
             Pause();
             return;
         }
@@ -49,14 +56,17 @@ public static class ViewReservationPresentation
                 _logic.GetAllReservationDetails();
 
             Console.Clear();
-            Console.WriteLine("=== ALL CUSTOMER RESERVATIONS ===");
+            Console.WriteLine();
+            Console.WriteLine("==================================================");
+            Console.WriteLine("            ALL CUSTOMER RESERVATIONS             ");
+            Console.WriteLine("==================================================");
             Console.WriteLine();
 
             DisplayReservations(reservations);
         }
         catch (Exception)
         {
-            Console.WriteLine("Unable to load reservations.");
+            Console.WriteLine("  > Unable to load reservations.");
         }
 
         Pause();
@@ -67,23 +77,23 @@ public static class ViewReservationPresentation
     {
         if (reservations.Count == 0)
         {
-            Console.WriteLine("No reservations found.");
+            Console.WriteLine("  > No reservations found.");
             return;
         }
 
         foreach (ReservationDetailsModel reservation in reservations)
         {
-            Console.WriteLine("--------------------------------");
-            Console.WriteLine($"Reservation ID : {reservation.ReservationId}");
-            Console.WriteLine($"Customer       : {reservation.CustomerName}");
-            Console.WriteLine($"Route          : {reservation.DepartureCity} -> {reservation.DestinationCity}");
-            Console.WriteLine($"Departure      : {reservation.DepartureDateTime}");
+            Console.WriteLine("--------------------------------------------------");
+            Console.WriteLine($"  Reservation ID : {reservation.ReservationId}");
+            Console.WriteLine($"  Customer       : {reservation.CustomerName}");
+            Console.WriteLine($"  Route          : {reservation.DepartureCity} -> {reservation.DestinationCity}");
+            Console.WriteLine($"  Departure      : {reservation.DepartureDateTime}");
 
-            Console.WriteLine("Passengers:");
+            Console.WriteLine("  Passengers:");
 
             if (reservation.Passengers.Count == 0)
             {
-                Console.WriteLine("  No passenger details found.");
+                Console.WriteLine("    No passenger details found.");
             }
             else
             {
@@ -91,27 +101,27 @@ public static class ViewReservationPresentation
                     in reservation.Passengers)
                 {
                     Console.WriteLine(
-                        $"  - {passenger.FirstName} {passenger.LastName} | Seat: {passenger.SeatNumber}");
+                        $"    - {passenger.FirstName} {passenger.LastName} | Seat: {passenger.SeatNumber}");
                 }
             }
 
-            Console.WriteLine($"Total price    : EUR {reservation.TotalPrice:F2}");
-            Console.WriteLine($"Status         : {reservation.Status}");
+            Console.WriteLine($"  Total price    : EUR {reservation.TotalPrice:F2}");
+            Console.WriteLine($"  Status         : {reservation.Status}");
 
             if (reservation.BookingGroupId.HasValue)
             {
                 Console.WriteLine(
-                    $"Booking Group  : {reservation.BookingGroupId.Value}");
+                    $"  Booking Group  : {reservation.BookingGroupId.Value}");
             }
         }
 
-        Console.WriteLine("--------------------------------");
+        Console.WriteLine("--------------------------------------------------");
     }
 
     private static void Pause()
     {
         Console.WriteLine();
-        Console.WriteLine("Press any key to return to the menu...");
+        Console.WriteLine("  Press any key to return to the menu...");
         Console.ReadKey();
     }
 }

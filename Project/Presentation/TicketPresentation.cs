@@ -7,47 +7,51 @@ public class TicketPresentation
 
     public static void Start(AccountModel account)
     {
-        Console.Clear();
-        AllAccTickets = ticketLogic.GetTicketsByAccountId(account.Id);
-
-        if (AllAccTickets.Count > 0)
+        while (true)
         {
-            foreach (var ticket in AllAccTickets)
+            Console.Clear();
+            Console.WriteLine();
+            Console.WriteLine("==================================================");
+            Console.WriteLine("                    MY TICKETS                    ");
+            Console.WriteLine("==================================================");
+            Console.WriteLine();
+
+            AllAccTickets = ticketLogic.GetTicketsByAccountId(account.Id);
+
+            if (AllAccTickets.Count > 0)
             {
-                Console.WriteLine(ticket);
+                foreach (var ticket in AllAccTickets)
+                {
+                    Console.WriteLine(ticket);
+                }
             }
-        }
-        else
-        {
-            Console.WriteLine("  > You don't have any tickets yet");
-            Console.WriteLine("  Press any key to continue...");
-            Console.ReadKey(true);
-            return;
-        }
-
-        Console.WriteLine("  \n[1] return to customer menu");
-        string choice = Console.ReadLine() ?? "";
-
-        switch (choice)
-        {
-            case "1":
-                Console.WriteLine("  > Returning to Customer menu");
-                Console.WriteLine("  Press any key to continue...");
-                Console.ReadKey(true);
-                return;
-
-            default:
-                Console.WriteLine("  > Invalid option. Please choose 1, 2, 3 or 4.");
+            else
+            {
+                Console.WriteLine("  > You don't have any tickets yet.");
                 Console.WriteLine();
                 Console.WriteLine("  Press any key to continue...");
                 Console.ReadKey(true);
-                break;
+                return;
+            }
+
+            Console.WriteLine();
+            Console.WriteLine("--------------------------------------------------");
+            Console.WriteLine("  [1] Back to Customer Menu");
+            Console.WriteLine("--------------------------------------------------");
+            Console.Write("  Choose an option (1): ");
+            string choice = (Console.ReadLine() ?? "").Trim();
+
+            if (choice == "1")
+            {
+                return;
+            }
+
+            Console.WriteLine();
+            Console.WriteLine("  > Invalid choice. Please choose 1.");
+            Console.WriteLine();
+            Console.WriteLine("  Press any key to continue...");
+            Console.ReadKey(true);
         }
-
-
-
-        Console.WriteLine("\nPress any key to return...");
-        Console.ReadKey(true);
     }
 
     // Shown right after the customer confirms a reservation

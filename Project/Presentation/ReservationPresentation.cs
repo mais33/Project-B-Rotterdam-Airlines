@@ -57,6 +57,7 @@ public static class ReservationPresentation
         }
 
         // Search flights
+        Console.Clear();
         Console.WriteLine();
         Console.WriteLine("==================================================");
         Console.WriteLine("                  SEARCH FLIGHTS                  ");
@@ -274,6 +275,12 @@ public static class ReservationPresentation
         double luggageTotal = luggageLogic.CalculateTotalLuggagePrice(selectedLuggage);
 
         // Passenger information
+        Console.Clear();
+        Console.WriteLine();
+        Console.WriteLine("==================================================");
+        Console.WriteLine("                PASSENGER DETAILS                 ");
+        Console.WriteLine("==================================================");
+
         List<string> passengerFirstNames = new List<string>();
         List<string> passengerLastNames = new List<string>();
         List<string> passengerDatesOfBirth = new List<string>();
@@ -384,10 +391,15 @@ public static class ReservationPresentation
 
         // Outbound seats
         Console.Clear();
-        Console.WriteLine("=== OUTBOUND SEAT SELECTION ===");
+        Console.WriteLine();
+        Console.WriteLine("==================================================");
+        Console.WriteLine("             OUTBOUND SEAT SELECTION              ");
+        Console.WriteLine("==================================================");
+        Console.WriteLine();
         Console.WriteLine(
-            $"{selectedDepartureCity} -> {selectedDestination}");
-        Console.WriteLine("Press any key to continue...");
+            $"  Route: {selectedDepartureCity} -> {selectedDestination}");
+        Console.WriteLine();
+        Console.WriteLine("  Press any key to continue...");
         Console.ReadKey(true);
 
         SeatManager.Start(selectedFlight.Id);
@@ -406,13 +418,18 @@ public static class ReservationPresentation
         if (returnFlight != null)
         {
             Console.Clear();
-            Console.WriteLine("=== RETURN SEAT SELECTION ===");
+            Console.WriteLine();
+            Console.WriteLine("==================================================");
+            Console.WriteLine("              RETURN SEAT SELECTION               ");
+            Console.WriteLine("==================================================");
+            Console.WriteLine();
 
             Console.WriteLine(
-                $"{airportLogic.GetDepartureCity(returnFlight)} -> " +
+                $"  Route: {airportLogic.GetDepartureCity(returnFlight)} -> " +
                 $"{airportLogic.GetDestinationCity(returnFlight)}");
 
-            Console.WriteLine("Press any key to continue...");
+            Console.WriteLine();
+            Console.WriteLine("  Press any key to continue...");
             Console.ReadKey(true);
 
             SeatManager.Start(returnFlight.Id);

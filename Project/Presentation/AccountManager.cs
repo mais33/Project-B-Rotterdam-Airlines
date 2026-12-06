@@ -14,9 +14,9 @@ public class AccountManager
         {
             Console.Clear();
             Console.WriteLine();
-            Console.WriteLine("======================================================================");
-            Console.WriteLine("                           MANAGE ACCOUNTS                            ");
-            Console.WriteLine("======================================================================");
+            Console.WriteLine("==================================================");
+            Console.WriteLine("                 MANAGE ACCOUNTS                  ");
+            Console.WriteLine("==================================================");
             Console.WriteLine();
 
             List<AccountModel> allAccounts = accountsLogic.GetAllAccounts();
@@ -44,9 +44,9 @@ public class AccountManager
             }
 
             int backOption = allAccounts.Count + 1;
-            Console.WriteLine("----------------------------------------------------------------------");
+            Console.WriteLine("--------------------------------------------------");
             Console.WriteLine($"  [{backOption}] Back to Administrator Menu");
-            Console.WriteLine("----------------------------------------------------------------------");
+            Console.WriteLine("--------------------------------------------------");
             Console.Write($"  Choose an option (1-{backOption}): ");
 
             string input = Console.ReadLine() ?? "";
@@ -281,7 +281,7 @@ public class AccountManager
                 }
                 else
                 {
-                    Console.WriteLine($"  > {editAcc.ErrorMessage}");
+                    Console.WriteLine($"  > {editAcc.FailureMessage}");
                 }
                 break;
 
