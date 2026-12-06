@@ -5,6 +5,7 @@ public static class ReservationPresentation
     private static FlightLogic flightLogic = new FlightLogic();
     private static AirportLogic airportLogic = new AirportLogic();
     private static TicketLogic ticketLogic = new();
+    private static LuggageLogic luggageLogic = new LuggageLogic();
 
     public static int passengerCount = 0;
     public static Int64 reservationId = 0;
@@ -268,6 +269,10 @@ public static class ReservationPresentation
             }
         }
 
+        // Paid luggage
+        List<LuggageModel> selectedLuggage = AskLuggage();
+        double luggageTotal = luggageLogic.CalculateTotalLuggagePrice(selectedLuggage);
+
         // Passenger information
         List<string> passengerFirstNames = new List<string>();
         List<string> passengerLastNames = new List<string>();
@@ -447,7 +452,7 @@ public static class ReservationPresentation
         }
 
         double totalPrice =
-            flightTotal + outboundSeatTotal + returnSeatTotal;
+            flightTotal + outboundSeatTotal + returnSeatTotal + luggageTotal;
 
         // Final overview
         Console.Clear();
@@ -502,6 +507,18 @@ public static class ReservationPresentation
             }
         }
 
+        if (selectedLuggage.Count > 0)
+        {
+            Console.WriteLine();
+            Console.WriteLine("  Luggage:");
+
+            for (int i = 0; i < selectedLuggage.Count; i++)
+            {
+                Console.WriteLine(
+                    $"  Bag {i + 1}: {selectedLuggage[i].Weight} kg (EUR {selectedLuggage[i].Price:0.00})");
+            }
+        }
+
         Console.WriteLine();
         Console.WriteLine($"  Flight price:        EUR {flightTotal:0.00}");
         Console.WriteLine($"  Outbound seats:      EUR {outboundSeatTotal:0.00}");
@@ -511,6 +528,8 @@ public static class ReservationPresentation
             Console.WriteLine(
                 $"  Return seats:        EUR {returnSeatTotal:0.00}");
         }
+
+        Console.WriteLine($"  Paid luggage:        EUR {luggageTotal:0.00}");
 
         Console.WriteLine("--------------------------------------------------");
         Console.WriteLine($"  TOTAL PRICE:         EUR {totalPrice:0.00}");
@@ -553,7 +572,7 @@ public static class ReservationPresentation
         }
 
         // Save reservation, passengers, and tickets
-        reservationLogic.SaveCompleteReservation(
+        List<Int64> savedReservationIds = reservationLogic.SaveCompleteReservation(
             account.Id,
             selectedFlight,
             returnFlight,
@@ -561,6 +580,14 @@ public static class ReservationPresentation
             outboundSeatIds,
             returnSeatIds
         );
+
+        if (savedReservationIds.Count > 0 && selectedLuggage.Count > 0)
+        {
+            luggageLogic.SaveLuggageForReservation(
+                savedReservationIds[0],
+                selectedLuggage
+            );
+        }
 
         Console.WriteLine();
         Console.WriteLine("  > Reservation confirmed and saved!");
@@ -674,6 +701,119 @@ public static class ReservationPresentation
         }
 
         return "Unknown";
+    }
+
+    private static List<LuggageModel> AskLuggage()
+    {
+        while (true)
+        {
+            Console.Clear();
+            Console.WriteLine();
+            Console.WriteLine("==================================================");
+            Console.WriteLine("                 ADD PAID LUGGAGE                 ");
+            Console.WriteLine("==================================================");
+            Console.WriteLine();
+            Console.WriteLine("  Luggage rates per bag:");
+            Console.WriteLine("    1 - 10 kg:   EUR 15.00");
+            Console.WriteLine("   11 - 20 kg:   EUR 25.00");
+            Console.WriteLine("   21 - 32 kg:   EUR 40.00");
+            Console.WriteLine();
+            Console.WriteLine("--------------------------------------------------");
+
+            int bagCount = -1;
+
+            while (!luggageLogic.IsValidBagCount(bagCount))
+            {
+                Console.Write("  How many bags are you bringing? (0-10): ");
+                string bagInput = (Console.ReadLine() ?? "").Trim();
+
+                if (!int.TryParse(bagInput, out bagCount) ||
+                    !luggageLogic.IsValidBagCount(bagCount))
+                {
+                    bagCount = -1;
+                    Console.WriteLine();
+                    Console.WriteLine("  > Invalid number of bags. Please enter a number between 0 and 10.");
+                    Console.WriteLine();
+                }
+            }
+
+            List<LuggageModel> luggageList = new List<LuggageModel>();
+
+            for (int i = 0; i < bagCount; i++)
+            {
+                Console.WriteLine();
+                int weight = 0;
+
+                while (!luggageLogic.IsValidWeight(weight))
+                {
+                    Console.Write($"  Weight of bag {i + 1} in kg (1-32): ");
+                    string weightInput = (Console.ReadLine() ?? "").Trim();
+
+                    if (!int.TryParse(weightInput, out weight) ||
+                        !luggageLogic.IsValidWeight(weight))
+                    {
+                        weight = 0;
+                        Console.WriteLine();
+                        Console.WriteLine("  > Invalid weight. Please enter a weight between 1 and 32 kg.");
+                        Console.WriteLine();
+                    }
+                }
+
+                double bagPrice = luggageLogic.CalculateBagPrice(weight);
+                luggageList.Add(new LuggageModel(0, 0, weight, bagPrice));
+            }
+
+            double luggageTotal = luggageLogic.CalculateTotalLuggagePrice(luggageList);
+
+            Console.Clear();
+            Console.WriteLine();
+            Console.WriteLine("==================================================");
+            Console.WriteLine("                 LUGGAGE OVERVIEW                 ");
+            Console.WriteLine("==================================================");
+            Console.WriteLine();
+
+            if (luggageList.Count == 0)
+            {
+                Console.WriteLine("  No paid luggage added.");
+            }
+            else
+            {
+                for (int i = 0; i < luggageList.Count; i++)
+                {
+                    Console.WriteLine(
+                        $"  Bag {i + 1}: {luggageList[i].Weight} kg - EUR {luggageList[i].Price:0.00}");
+                }
+            }
+
+            Console.WriteLine();
+            Console.WriteLine("--------------------------------------------------");
+            Console.WriteLine($"  Total luggage price: EUR {luggageTotal:0.00}");
+            Console.WriteLine("--------------------------------------------------");
+            Console.WriteLine();
+            Console.WriteLine("  [1] Confirm luggage");
+            Console.WriteLine("  [2] Change luggage");
+            Console.WriteLine();
+
+            string confirmInput = "";
+
+            while (confirmInput != "1" && confirmInput != "2")
+            {
+                Console.Write("  Choose an option (1-2): ");
+                confirmInput = (Console.ReadLine() ?? "").Trim();
+
+                if (confirmInput != "1" && confirmInput != "2")
+                {
+                    Console.WriteLine();
+                    Console.WriteLine("  > Invalid choice. Please enter 1 or 2.");
+                    Console.WriteLine();
+                }
+            }
+
+            if (confirmInput == "1")
+            {
+                return luggageList;
+            }
+        }
     }
 
 }
