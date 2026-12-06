@@ -238,13 +238,7 @@ public class FoodOrderPresentation
     // Retrieves products from both categories.
     private List<FoodModel> GetAllFood()
     {
-        List<FoodModel> foods =
-            _foodLogic.GetFoodByCategory("Snacks");
-
-        foods.AddRange(
-            _foodLogic.GetFoodByCategory("Drinks"));
-
-        return foods;
+        return _foodLogic.GetAllFood();
     }
 
     // Displays the current order and its total price.
@@ -360,4 +354,5 @@ public class FoodOrderPresentation
 
         ShowOrder(orders);
     }
+
 }
