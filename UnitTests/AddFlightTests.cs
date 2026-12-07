@@ -152,18 +152,8 @@ public class AddFlightTests
 
         List<AirportModel> airports = new List<AirportModel>
         {
-            new AirportModel
-            {
-                Id = 1,
-                City = "Rotterdam",
-                Name = "Rotterdam Airport"
-            },
-            new AirportModel
-            {
-                Id = 2,
-                City = "Amsterdam",
-                Name = "Schiphol"
-            }
+            new AirportModel(1, "Rotterdam", "Rotterdam Airport"),
+            new AirportModel(2, "Amsterdam", "Schiphol")
         };
 
         // Act
@@ -185,20 +175,8 @@ public class AddFlightTests
 
         List<PlaneModel> planes = new List<PlaneModel>
         {
-            new PlaneModel
-            {
-                Id = 1,
-                Name = "Plane A",
-                Model = "Boeing 737",
-                Capacity = 180
-            },
-            new PlaneModel
-            {
-                Id = 2,
-                Name = "Plane B",
-                Model = "Airbus A320",
-                Capacity = 150
-            }
+            new PlaneModel(1L, "Plane A", "Boeing 737"),
+            new PlaneModel(2L, "Plane B", "Airbus A320")
         };
 
         // Act
@@ -229,29 +207,13 @@ public class AddFlightTests
 
         List<AirportModel> airports = new List<AirportModel>
         {
-            new AirportModel
-            {
-                Id = 1,
-                City = "Rotterdam",
-                Name = "Rotterdam Airport"
-            },
-            new AirportModel
-            {
-                Id = 2,
-                City = "Amsterdam",
-                Name = "Schiphol"
-            }
+            new AirportModel(1L, "Rotterdam", "Rotterdam Airport"),
+            new AirportModel(2L, "Amsterdam", "Schiphol")
         };
 
         List<PlaneModel> planes = new List<PlaneModel>
         {
-            new PlaneModel
-            {
-                Id = 1,
-                Name = "Plane A",
-                Model = "Boeing 737", 
-                Capacity = 180
-            }
+            new PlaneModel(1L, "Plane A", "Boeing 737")
         };
 
         // Act
