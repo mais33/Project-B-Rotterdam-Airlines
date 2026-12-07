@@ -11,9 +11,21 @@ public class SeatLegend
         Console.WriteLine();
         Console.WriteLine("Legend");
         Console.WriteLine("------------------------------");
-        DrawLegendLine("[S]", ConsoleColor.Blue, "Standard", $"EUR {standardPrice:F2}");
-        DrawLegendLine("[P]", ConsoleColor.DarkYellow, "Premium", $"EUR {premiumPrice:F2}");
-        DrawLegendLine("[V]", ConsoleColor.DarkMagenta, "VIP", $"EUR {vipPrice:F2}");
+        if (seatPriceLogic.HasTier(seatMap, SeatTier.Standard))
+        {
+            DrawLegendLine("[S]", ConsoleColor.Blue, "Standard", $"EUR {standardPrice:F2}");
+        }
+
+        if (seatPriceLogic.HasTier(seatMap, SeatTier.Premium))
+        {
+            DrawLegendLine("[P]", ConsoleColor.DarkYellow, "Premium", $"EUR {premiumPrice:F2}");
+        }
+
+        if (seatPriceLogic.HasTier(seatMap, SeatTier.VIP))
+        {
+            DrawLegendLine("[V]", ConsoleColor.DarkMagenta, "VIP", $"EUR {vipPrice:F2}");
+        }
+
         DrawLegendLine("[✓]", ConsoleColor.Green, "Selected", "your seat");
         DrawLegendLine("[X]", ConsoleColor.Red, "Reserved", "not available");
     }
