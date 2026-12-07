@@ -10,7 +10,7 @@ static class Menu
     {
         while (true)
         {
-            // Console.Clear();
+            Console.Clear();
             Console.WriteLine();
             Console.WriteLine("==================================================");
             Console.WriteLine("               ROTTERDAM AIRLINES                 ");
