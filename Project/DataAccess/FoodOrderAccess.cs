@@ -1,4 +1,3 @@
-
 using Microsoft.Data.Sqlite;
 using Dapper;
 
@@ -17,5 +16,40 @@ public class FoodOrderAccess
                 (@TicketId, @FoodId, @Quantity)";
 
         connection.Execute(sql, order, transaction);
+    }
+
+    // Retrieves saved food orders for a specific ticket.
+    public List<FoodOrderModel> GetFoodOrdersByTicketId(
+        long ticketId)
+    {
+        using var connection = new SqliteConnection(
+            "Data Source=DataSources/database.db");
+
+        const string sql = @"
+            SELECT
+                id AS Id,
+                ticket_id AS TicketId,
+                food_id AS FoodId,
+                quantity AS Quantity
+            FROM FoodOrder
+            WHERE ticket_id = @TicketId
+            ORDER BY id";
+
+        var rows = connection.Query(
+            sql,
+            new { TicketId = ticketId });
+
+        List<FoodOrderModel> orders = new();
+
+        foreach (var row in rows)
+        {
+            orders.Add(new FoodOrderModel(
+                Convert.ToInt64(row.Id),
+                Convert.ToInt64(row.TicketId),
+                Convert.ToInt64(row.FoodId),
+                Convert.ToInt32(row.Quantity)));
+        }
+
+        return orders;
     }
 }
