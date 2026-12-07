@@ -7,6 +7,16 @@ public class AirportAccess
 {
     private SqliteConnection _connection = new SqliteConnection($"Data Source=DataSources/database.db");
 
+    public void CreateTable()
+    {
+        string sql = @"CREATE TABLE IF NOT EXISTS Airport (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            city TEXT,
+            name TEXT
+        )";
+        _connection.Execute(sql);
+    }
+
     public List<AirportModel> GetAll()
     {
         string sql = "SELECT id AS Id, city AS City, name AS Name FROM Airport";

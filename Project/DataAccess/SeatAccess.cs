@@ -8,6 +8,19 @@ public class SeatAccess
     private const string Table = "Seat";
 
 
+    public void CreateTable()
+    {
+        string sql = @"CREATE TABLE IF NOT EXISTS Seat (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            plane_id INTEGER,
+            seat_number TEXT,
+            row_number INTEGER,
+            price REAL,
+            is_reserved BOOLEAN, `TIER` INTEGER,
+            FOREIGN KEY (plane_id) REFERENCES Plane(id)
+        )";
+        _connection.Execute(sql);
+    }
     public void Write(SeatModel seat, Int64 planeId)
     {
         const string sql = @"

@@ -1,6 +1,7 @@
 using Microsoft.Data.Sqlite;
 
 using Dapper;
+using SQLitePCL;
 
 
 public class AccountsAccess
@@ -9,6 +10,21 @@ public class AccountsAccess
 
     private const string Table = "Account";
 
+    public void CreateTable()
+    {
+        string sql = @"CREATE TABLE IF NOT EXISTS Account (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            first_name TEXT,
+            last_name TEXT,
+            email TEXT,
+            phone_number TEXT,
+            role INTEGER,
+            is_blocked BOOLEAN,
+            password TEXT
+        )";
+        _connection.Execute(sql);
+    }
+    
     public void Write(AccountModel account)
     {
         string sql = $@"INSERT INTO {Table} (first_name, last_name, email, phone_number, role, is_blocked, password)

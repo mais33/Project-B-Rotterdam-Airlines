@@ -6,6 +6,22 @@ public class FlightAccess
     private SqliteConnection _connection =
         new SqliteConnection("Data Source=DataSources/database.db");
 
+    public void CreateTable()
+    {
+        string sql = @"CREATE TABLE IF NOT EXISTS Flight (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            plane_id INTEGER,
+            destination_id INTEGER,
+            start_airport_id INTEGER,
+            price REAL,
+            arrival_datetime TEXT,
+            departure_datetime TEXT,
+            FOREIGN KEY (plane_id) REFERENCES Plane(id),
+            FOREIGN KEY (destination_id) REFERENCES Airport(id),
+            FOREIGN KEY (start_airport_id) REFERENCES Airport(id)
+        )";
+        _connection.Execute(sql);
+    }
     public List<FlightModel> GetAll()
     {
         // Get flight information including the departure airport.

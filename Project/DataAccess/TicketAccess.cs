@@ -14,6 +14,13 @@ public class TicketAccess
     private const string FlightTable = "Flight";
     private const string AirPortTable = "Airport";
 
+    public void CreateTable()
+    {
+        string sql = @"CREATE TABLE IF NOT EXISTS Ticket (`id` INTEGER PRIMARY KEY AUTOINCREMENT, `passenger_id` INTEGER, `reservation_id` INTEGER, `seat_id` INTEGER,
+            FOREIGN KEY (passenger_id) REFERENCES Passenger(id), FOREIGN KEY (reservation_id) REFERENCES Reservation(id), FOREIGN KEY (seat_id) REFERENCES Seat(id))";
+        _connection.Execute(sql);
+    }
+
     public List<TicketDisplayModel> GetTicketsByReservationId(Int64 reservationId)
     {
         string sql = $@"

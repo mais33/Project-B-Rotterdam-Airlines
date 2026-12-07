@@ -8,6 +8,16 @@ public class PlaneAccess
         new SqliteConnection("Data Source=DataSources/database.db");
 
     private const string Table = "Plane";
+
+    public void CreateTable()
+    {
+        string sql = @"CREATE TABLE IF NOT EXISTS Plane (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT,
+            model TEXT
+        )";
+        _connection.Execute(sql);
+    }
     public List<PlaneModel> GetAllPlanes()
     {
         string sql = $@"SELECT
