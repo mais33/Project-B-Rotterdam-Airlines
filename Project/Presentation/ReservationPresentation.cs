@@ -76,7 +76,6 @@ public static class ReservationPresentation
         AirportModel startAirport;
         AirportModel destinationAirport;
 
-
         while (true)
         {
             startAirport = AskCity("  Coming from:     ");
@@ -132,6 +131,7 @@ public static class ReservationPresentation
         {
             string departureCity = airportLogic.GetDepartureCity(flights[i]);
             string destination = airportLogic.GetDestinationCity(flights[i]);
+
             Console.WriteLine($"  [{i + 1}] {departureCity} -> {destination}");
             Console.WriteLine($"      Departure:  {flights[i].DepartureDatetime}");
             Console.WriteLine($"      Price:      EUR {flights[i].Price:0.00}");
@@ -172,8 +172,12 @@ public static class ReservationPresentation
         }
 
         FlightModel selectedFlight = flights[flightChoice - 1];
-        string selectedDepartureCity = airportLogic.GetDepartureCity(selectedFlight);
-        string selectedDestination = airportLogic.GetDestinationCity(selectedFlight);
+
+        string selectedDepartureCity =
+            airportLogic.GetDepartureCity(selectedFlight);
+
+        string selectedDestination =
+            airportLogic.GetDestinationCity(selectedFlight);
 
         // Return flight
         FlightModel? returnFlight = null;
@@ -186,7 +190,9 @@ public static class ReservationPresentation
                 returnDate
             );
 
-            returnFlights = reservationLogic.GetValidReturnFlights(selectedFlight, returnFlights);
+            returnFlights = reservationLogic.GetValidReturnFlights(
+                selectedFlight,
+                returnFlights);
 
             if (returnFlights.Count == 0)
             {
@@ -203,11 +209,21 @@ public static class ReservationPresentation
 
             for (int i = 0; i < returnFlights.Count; i++)
             {
-                string returnDeparture = airportLogic.GetDepartureCity(returnFlights[i]);
-                string returnDestination = airportLogic.GetDestinationCity(returnFlights[i]);
-                Console.WriteLine($"  [{i + 1}] {returnDeparture} -> {returnDestination}");
-                Console.WriteLine($"      Departure:  {returnFlights[i].DepartureDatetime}");
-                Console.WriteLine($"      Price:      EUR {returnFlights[i].Price:0.00}");
+                string returnDeparture =
+                    airportLogic.GetDepartureCity(returnFlights[i]);
+
+                string returnDestination =
+                    airportLogic.GetDestinationCity(returnFlights[i]);
+
+                Console.WriteLine(
+                    $"  [{i + 1}] {returnDeparture} -> {returnDestination}");
+
+                Console.WriteLine(
+                    $"      Departure:  {returnFlights[i].DepartureDatetime}");
+
+                Console.WriteLine(
+                    $"      Price:      EUR {returnFlights[i].Price:0.00}");
+
                 Console.WriteLine();
             }
 
@@ -421,6 +437,27 @@ public static class ReservationPresentation
                 new List<Int64>(SeatManager.SelectedSeatIds);
         }
 
+        // Collect optional food orders for each passenger.
+        FoodOrderPresentation foodPresentation =
+            new FoodOrderPresentation();
+
+        List<List<FoodOrderModel>> outboundFoodOrders = new();
+
+        List<List<FoodOrderModel>>? returnFoodOrders = null;
+
+        outboundFoodOrders = CollectFoodOrders(
+            foodPresentation,
+            passengers,
+            "OUTBOUND");
+
+        if (returnFlight != null)
+        {
+            returnFoodOrders = CollectFoodOrders(
+                foodPresentation,
+                passengers,
+                "RETURN");
+        }
+
         // Calculate selected seat prices
         SeatLogic seatLogic = new SeatLogic();
 
@@ -449,125 +486,362 @@ public static class ReservationPresentation
         double totalPrice =
             flightTotal + outboundSeatTotal + returnSeatTotal;
 
-        // Final overview
-        Console.Clear();
-        Console.WriteLine();
-        Console.WriteLine("==================================================");
-        Console.WriteLine("               RESERVATION OVERVIEW               ");
-        Console.WriteLine("==================================================");
-        Console.WriteLine();
-
-        Console.WriteLine(
-            $"  Route:           {selectedDepartureCity} -> {selectedDestination}");
-
-        Console.WriteLine(
-            $"  Date:            {flightLogic.GetDate(selectedFlight.DepartureDatetime)}");
-
-        Console.WriteLine(
-            $"  Departure time:  {flightLogic.GetTime(selectedFlight.DepartureDatetime)}");
-
-        if (returnFlight != null)
+        // Redisplay the overview after editing food orders.
+        while (true)
         {
-            string returnDepartureCity = airportLogic.GetDepartureCity(returnFlight);
-            string returnDestinationCity = airportLogic.GetDestinationCity(returnFlight);
+            // Retrieve updated prices from the Logic layer.
+            var prices = reservationLogic.CalculateReservationPrices(
+                selectedFlight,
+                returnFlight,
+                passengerCount,
+                outboundSeatTotal,
+                returnSeatTotal,
+                outboundFoodOrders,
+                returnFoodOrders);
+
+            totalPrice = prices.TotalPrice;
+
+            // Final overview
+            Console.Clear();
             Console.WriteLine();
-            Console.WriteLine(
-                $"  Return route:    {airportLogic.GetDepartureCity(returnFlight)} -> " +
-                $"{airportLogic.GetDestinationCity(returnFlight)}");
+            Console.WriteLine("==================================================");
+            Console.WriteLine("               RESERVATION OVERVIEW               ");
+            Console.WriteLine("==================================================");
+            Console.WriteLine();
 
             Console.WriteLine(
-                $"  Return date:     {flightLogic.GetDate(returnFlight.DepartureDatetime)}");
+                $"  Route:           {selectedDepartureCity} -> {selectedDestination}");
 
             Console.WriteLine(
-                $"  Return time:     {flightLogic.GetTime(returnFlight.DepartureDatetime)}");
-        }
-
-        Console.WriteLine();
-        Console.WriteLine("  Passengers and seats:");
-
-        for (int i = 0; i < passengerCount; i++)
-        {
-            Console.WriteLine(
-                $"  {i + 1}. {passengerFirstNames[i]} " +
-                $"{passengerLastNames[i]} " +
-                $"({passengerDatesOfBirth[i]})");
+                $"  Date:            {flightLogic.GetDate(selectedFlight.DepartureDatetime)}");
 
             Console.WriteLine(
-                $"     Outbound seat: {GetSeatNumber(outboundSeatMap, outboundSeatIds[i])}");
+                $"  Departure time:  {flightLogic.GetTime(selectedFlight.DepartureDatetime)}");
 
-            if (returnSeatIds != null && returnSeatMap != null)
+            if (returnFlight != null)
+            {
+                string returnDepartureCity =
+                    airportLogic.GetDepartureCity(returnFlight);
+
+                string returnDestinationCity =
+                    airportLogic.GetDestinationCity(returnFlight);
+
+                Console.WriteLine();
+
+                Console.WriteLine(
+                    $"  Return route:    {airportLogic.GetDepartureCity(returnFlight)} -> " +
+                    $"{airportLogic.GetDestinationCity(returnFlight)}");
+
+                Console.WriteLine(
+                    $"  Return date:     {flightLogic.GetDate(returnFlight.DepartureDatetime)}");
+
+                Console.WriteLine(
+                    $"  Return time:     {flightLogic.GetTime(returnFlight.DepartureDatetime)}");
+            }
+
+            Console.WriteLine();
+            Console.WriteLine("  Passengers and seats:");
+
+            for (int i = 0; i < passengerCount; i++)
             {
                 Console.WriteLine(
-                    $"     Return seat:   {GetSeatNumber(returnSeatMap, returnSeatIds[i])}");
+                    $"  {i + 1}. {passengerFirstNames[i]} " +
+                    $"{passengerLastNames[i]} " +
+                    $"({passengerDatesOfBirth[i]})");
+
+                Console.WriteLine(
+                    $"     Outbound seat: {GetSeatNumber(outboundSeatMap, outboundSeatIds[i])}");
+
+                if (returnSeatIds != null && returnSeatMap != null)
+                {
+                    Console.WriteLine(
+                        $"     Return seat:   {GetSeatNumber(returnSeatMap, returnSeatIds[i])}");
+                }
+
+                // Display food orders for the current passenger.
+                Console.WriteLine();
+                Console.WriteLine("     Outbound food and drinks:");
+
+                foodPresentation.ShowOrder(outboundFoodOrders[i]);
+
+                if (returnFoodOrders != null)
+                {
+                    Console.WriteLine();
+                    Console.WriteLine("     Return food and drinks:");
+
+                    foodPresentation.ShowOrder(returnFoodOrders[i]);
+                }
+
+                Console.WriteLine("  ------------------------------------------------");
             }
-        }
 
-        Console.WriteLine();
-        Console.WriteLine($"  Flight price:        EUR {flightTotal:0.00}");
-        Console.WriteLine($"  Outbound seats:      EUR {outboundSeatTotal:0.00}");
+            Console.WriteLine();
+            Console.WriteLine($"  Flight price:        EUR {flightTotal:0.00}");
+            Console.WriteLine($"  Outbound seats:      EUR {outboundSeatTotal:0.00}");
 
-        if (returnFlight != null)
-        {
-            Console.WriteLine(
-                $"  Return seats:        EUR {returnSeatTotal:0.00}");
-        }
-
-        Console.WriteLine("--------------------------------------------------");
-        Console.WriteLine($"  TOTAL PRICE:         EUR {totalPrice:0.00}");
-        Console.WriteLine("--------------------------------------------------");
-
-        // Confirm or discard
-        Console.WriteLine();
-        Console.WriteLine("==================================================");
-        Console.WriteLine("              CONFIRM RESERVATION                 ");
-        Console.WriteLine("==================================================");
-        Console.WriteLine();
-        Console.WriteLine("  [1] Confirm reservation");
-        Console.WriteLine("  [2] Discard reservation");
-        Console.WriteLine();
-
-        string confirmationChoice = "";
-
-        while (confirmationChoice != "1" &&
-               confirmationChoice != "2")
-        {
-            Console.Write("  Choose an option (1-2): ");
-            confirmationChoice = (Console.ReadLine() ?? "").Trim();
-
-            if (confirmationChoice != "1" &&
-                confirmationChoice != "2")
+            if (returnFlight != null)
             {
                 Console.WriteLine(
-                    "  > Invalid choice. Please enter 1 or 2.");
+                    $"  Return seats:        EUR {returnSeatTotal:0.00}");
             }
+
+            // Display food totals calculated by the Logic layer.
+            Console.WriteLine(
+                $"  Outbound food:       EUR {prices.OutboundFoodTotal:0.00}");
+
+            if (returnFlight != null)
+            {
+                Console.WriteLine(
+                    $"  Return food:         EUR {prices.ReturnFoodTotal:0.00}");
+            }
+
+            Console.WriteLine("--------------------------------------------------");
+            Console.WriteLine($"  TOTAL PRICE:         EUR {totalPrice:0.00}");
+            Console.WriteLine("--------------------------------------------------");
+
+            // Confirm, discard or edit food orders.
+            Console.WriteLine();
+            Console.WriteLine("==================================================");
+            Console.WriteLine("              CONFIRM RESERVATION                 ");
+            Console.WriteLine("==================================================");
+            Console.WriteLine();
+            Console.WriteLine("  [1] Confirm reservation");
+            Console.WriteLine("  [2] Discard reservation");
+            Console.WriteLine("  [3] Edit food and drinks");
+            Console.WriteLine();
+
+            string confirmationChoice = "";
+
+            while (confirmationChoice != "1" &&
+                   confirmationChoice != "2" &&
+                   confirmationChoice != "3")
+            {
+                Console.Write("  Choose an option (1-3): ");
+
+                string? input = Console.ReadLine();
+
+                if (input == null)
+                {
+                    return;
+                }
+
+                confirmationChoice = input.Trim();
+
+                if (confirmationChoice != "1" &&
+                    confirmationChoice != "2" &&
+                    confirmationChoice != "3")
+                {
+                    Console.WriteLine(
+                        "  > Invalid choice. Please enter 1, 2 or 3.");
+                }
+            }
+
+            // Reopen the food menu before confirming.
+            if (confirmationChoice == "3")
+            {
+                EditReservationFoodOrders(
+                    foodPresentation,
+                    passengers,
+                    outboundFoodOrders,
+                    returnFoodOrders);
+
+                continue;
+            }
+
+            if (confirmationChoice == "2")
+            {
+                Console.WriteLine();
+                Console.WriteLine("  > Reservation discarded.");
+                Console.WriteLine("  No reservation was saved.");
+                Console.WriteLine("  Press any key to return...");
+                Console.ReadKey(true);
+                return;
+            }
+
+            // Continue to final confirmation.
+            break;
         }
 
-        if (confirmationChoice == "2")
+        // Confirm the reservation through the Logic layer.
+        try
+        {
+            reservationLogic.ConfirmReservation(
+                accountId: account.Id,
+                outboundFlight: selectedFlight,
+                returnFlight: returnFlight,
+                passengers: passengers,
+                outboundSeatIds: outboundSeatIds,
+                outboundSeatTotal: outboundSeatTotal,
+                returnSeatTotal: returnSeatTotal,
+                returnSeatIds: returnSeatIds,
+                outboundFoodOrders: outboundFoodOrders,
+                returnFoodOrders: returnFoodOrders
+            );
+
+            Console.WriteLine();
+            Console.WriteLine("  > Reservation confirmed and saved!");
+        }
+        catch (ArgumentException ex)
         {
             Console.WriteLine();
-            Console.WriteLine("  > Reservation discarded.");
-            Console.WriteLine("  No reservation was saved.");
-            Console.WriteLine("  Press any key to return...");
-            Console.ReadKey(true);
-            return;
+            Console.WriteLine($"  > {ex.Message}");
+            Console.WriteLine("  Reservation could not be saved.");
+        }
+        catch (InvalidOperationException ex)
+        {
+            Console.WriteLine();
+            Console.WriteLine($"  > {ex.Message}");
+            Console.WriteLine("  Reservation could not be saved.");
         }
 
-        // Save reservation, passengers, and tickets
-        reservationLogic.SaveCompleteReservation(
-            account.Id,
-            selectedFlight,
-            returnFlight,
-            passengers,
-            outboundSeatIds,
-            returnSeatIds
-        );
-
-        Console.WriteLine();
-        Console.WriteLine("  > Reservation confirmed and saved!");
         Console.WriteLine("  Press any key to return to the menu...");
         Console.ReadKey(true);
     }
-        private static AirportModel AskCity(string label)
+
+    // Displays the food menu for each passenger.
+    private static List<List<FoodOrderModel>> CollectFoodOrders(
+        FoodOrderPresentation foodPresentation,
+        List<PassengerModel> passengers,
+        string flightType)
+    {
+        List<List<FoodOrderModel>> foodOrders = new();
+
+        for (int i = 0; i < passengers.Count; i++)
+        {
+            Console.Clear();
+            Console.WriteLine();
+            Console.WriteLine("==================================================");
+            Console.WriteLine($"           {flightType} FOOD AND DRINKS");
+            Console.WriteLine("==================================================");
+
+            Console.WriteLine(
+                $"  Passenger {i + 1}: " +
+                $"{passengers[i].FirstName} " +
+                $"{passengers[i].LastName}");
+
+            Console.WriteLine();
+
+            foodOrders.Add(foodPresentation.Start());
+        }
+
+        return foodOrders;
+    }
+
+    // Displays passenger and flight choices for editing food orders.
+    private static void EditReservationFoodOrders(
+        FoodOrderPresentation foodPresentation,
+        List<PassengerModel> passengers,
+        List<List<FoodOrderModel>> outboundFoodOrders,
+        List<List<FoodOrderModel>>? returnFoodOrders)
+    {
+        while (true)
+        {
+            Console.Clear();
+            Console.WriteLine();
+            Console.WriteLine("==================================================");
+            Console.WriteLine("               EDIT FOOD AND DRINKS               ");
+            Console.WriteLine("==================================================");
+            Console.WriteLine();
+
+            Console.WriteLine("  Select a passenger:");
+
+            for (int i = 0; i < passengers.Count; i++)
+            {
+                Console.WriteLine(
+                    $"  [{i + 1}] {passengers[i].FirstName} " +
+                    $"{passengers[i].LastName}");
+            }
+
+            Console.WriteLine("  [0] Back to reservation overview");
+
+            int passengerChoice = ReadFoodMenuChoice(
+                passengers.Count);
+
+            if (passengerChoice == 0)
+            {
+                return;
+            }
+
+            int passengerIndex = passengerChoice - 1;
+
+            if (returnFoodOrders != null)
+            {
+                Console.WriteLine();
+                Console.WriteLine("  Select a flight:");
+                Console.WriteLine("  [1] Outbound flight");
+                Console.WriteLine("  [2] Return flight");
+                Console.WriteLine("  [0] Back to passenger selection");
+
+                int flightChoice = ReadFoodMenuChoice(2);
+
+                if (flightChoice == 0)
+                {
+                    continue;
+                }
+
+                Console.Clear();
+                Console.WriteLine(
+                    $"  Passenger: {passengers[passengerIndex].FirstName} " +
+                    $"{passengers[passengerIndex].LastName}");
+
+                if (flightChoice == 1)
+                {
+                    Console.WriteLine("  OUTBOUND FOOD AND DRINKS");
+
+                    foodPresentation.EditExistingOrder(
+                        outboundFoodOrders[passengerIndex]);
+                }
+                else
+                {
+                    Console.WriteLine("  RETURN FOOD AND DRINKS");
+
+                    foodPresentation.EditExistingOrder(
+                        returnFoodOrders[passengerIndex]);
+                }
+            }
+            else
+            {
+                Console.Clear();
+                Console.WriteLine(
+                    $"  Passenger: {passengers[passengerIndex].FirstName} " +
+                    $"{passengers[passengerIndex].LastName}");
+
+                Console.WriteLine("  OUTBOUND FOOD AND DRINKS");
+
+                foodPresentation.EditExistingOrder(
+                    outboundFoodOrders[passengerIndex]);
+            }
+        }
+    }
+
+    // Reads a numbered choice from the food editing menu.
+    private static int ReadFoodMenuChoice(
+        int numberOfOptions)
+    {
+        while (true)
+        {
+            Console.Write("  Enter your choice: ");
+
+            string? input = Console.ReadLine();
+
+            if (input == null)
+            {
+                return 0;
+            }
+
+            if (int.TryParse(input, out int choice) &&
+                choice >= 0 &&
+                choice <= numberOfOptions)
+            {
+                return choice;
+            }
+
+            Console.WriteLine(
+                "  > Invalid choice. Please try again.");
+        }
+    }
+
+    private static AirportModel AskCity(string label)
     {
         while (true)
         {
@@ -590,8 +864,8 @@ public static class ReservationPresentation
     }
 
     private static DateTime AskDate(
-            string label,
-            DateTime? departureDate)
+        string label,
+        DateTime? departureDate)
     {
         while (true)
         {
@@ -675,6 +949,4 @@ public static class ReservationPresentation
 
         return "Unknown";
     }
-
 }
-
