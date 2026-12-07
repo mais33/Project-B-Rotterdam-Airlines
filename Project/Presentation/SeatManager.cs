@@ -8,13 +8,25 @@ public class SeatManager
 
     public void DrawSeatMap(SeatModel[,] seatMap)
     {
-        Console.WriteLine("      A   B   C     D   E   F  ");
+        int columnCount = seatMap.GetLength(1);
+        int aisle = columnCount / 2 - 1;
+
+        Console.Write("     ");
+
+        for (int k = 0; k < columnCount; k++)
+        {
+            char letter = (char)('A' + k);
+            Console.Write($" {letter} ");
+            Console.Write(k == aisle ? "   " : " ");
+        }
+
+        Console.WriteLine();
 
         for (int i = 0; i < seatMap.GetLength(0); i++)
         {
             Console.Write($"{i + 1,2} | ");
 
-            for (int k = 0; k < seatMap.GetLength(1); k++)
+            for (int k = 0; k < columnCount; k++)
             {
                 SeatModel? seat = seatMap[i, k];
 
@@ -54,7 +66,7 @@ public class SeatManager
                 }
 
                 Console.ResetColor();
-                Console.Write(k == 2 ? "   " : " ");
+                Console.Write(k == aisle ? "   " : " ");
             }
 
             Console.WriteLine();

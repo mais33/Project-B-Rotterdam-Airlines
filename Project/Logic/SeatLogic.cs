@@ -125,6 +125,48 @@ public class SeatLogic
     }
 
 
+    private int GetRowCount(List<SeatModel> seats)
+    {
+        int rowCount = 0;
+
+        foreach (SeatModel seat in seats)
+        {
+            if (seat.RowNumber > rowCount)
+            {
+                rowCount = seat.RowNumber;
+            }
+        }
+
+        return rowCount;
+    }
+
+
+    private int GetColumnCount(List<SeatModel> seats)
+    {
+        int columnCount = 0;
+
+        foreach (SeatModel seat in seats)
+        {
+            if (string.IsNullOrWhiteSpace(seat.SeatNumber))
+            {
+                continue;
+            }
+
+            char seatLetter = char.ToUpper(
+                seat.SeatNumber[seat.SeatNumber.Length - 1]);
+
+            int column = seatLetter - 'A' + 1;
+
+            if (column > columnCount)
+            {
+                columnCount = column;
+            }
+        }
+
+        return columnCount;
+    }
+
+
     public SeatModel[,] LoadSeatMapByPlaneId(Int64 planeId)
     {
         if (planeId <= 0)
@@ -134,7 +176,9 @@ public class SeatLogic
 
         List<SeatModel> seats = seatAccess.GetSeatsByPlaneId(planeId);
 
-        SeatModel[,] seatMap = new SeatModel[16, 6];
+        int rowCount = GetRowCount(seats);
+        int columnCount = GetColumnCount(seats);
+        SeatModel[,] seatMap = new SeatModel[rowCount, columnCount];
 
         foreach (SeatModel seat in seats)
         {
@@ -150,8 +194,8 @@ public class SeatLogic
 
             int columnIndex = seatLetter - 'A';
 
-            if (rowIndex >= 0 && rowIndex < 16 &&
-                columnIndex >= 0 && columnIndex < 6)
+            if (rowIndex >= 0 && rowIndex < rowCount &&
+                columnIndex >= 0 && columnIndex < columnCount)
             {
                 seatMap[rowIndex, columnIndex] = seat;
             }
@@ -171,7 +215,9 @@ public class SeatLogic
         List<SeatModel> seats =
             seatAccess.GetSeatsByFlightId(flightId);
 
-        SeatModel[,] seatMap = new SeatModel[16, 6];
+        int rowCount = GetRowCount(seats);
+        int columnCount = GetColumnCount(seats);
+        SeatModel[,] seatMap = new SeatModel[rowCount, columnCount];
 
         foreach (SeatModel seat in seats)
         {
@@ -187,8 +233,8 @@ public class SeatLogic
 
             int columnIndex = seatLetter - 'A';
 
-            if (rowIndex >= 0 && rowIndex < 16 &&
-                columnIndex >= 0 && columnIndex < 6)
+            if (rowIndex >= 0 && rowIndex < rowCount &&
+                columnIndex >= 0 && columnIndex < columnCount)
             {
                 seatMap[rowIndex, columnIndex] = seat;
             }
