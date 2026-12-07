@@ -28,6 +28,14 @@ public class FoodOrderPresentation
         return orders;
     }
 
+    // Reopens the food menu using the existing order.
+    public void EditExistingOrder(
+        List<FoodOrderModel> orders)
+    {
+        ShowOrder(orders);
+        ShowOrderMenu(orders);
+    }
+
     // Asks whether the customer wants to order.
     private bool AskForFoodOrder()
     {
@@ -354,5 +362,4 @@ public class FoodOrderPresentation
 
         ShowOrder(orders);
     }
-
 }
