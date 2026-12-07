@@ -1,3 +1,4 @@
+
 public class TicketPresentation
 {
     private static TicketLogic ticketLogic = new();
@@ -15,6 +16,11 @@ public class TicketPresentation
             foreach (var ticket in AllAccTickets)
             {
                 Console.WriteLine(ticket);
+
+                FoodOrderHistoryPresentation.ShowFoodOrders(
+                    ticket.Id);
+
+                Console.WriteLine();
             }
         }
         else
@@ -43,8 +49,6 @@ public class TicketPresentation
                 Console.ReadKey(true);
                 break;
         }
-
-
 
         Console.WriteLine("\nPress any key to return...");
         Console.ReadKey(true);
@@ -78,11 +82,21 @@ public class TicketPresentation
             flight = _flightLogic.GetFlightById(tickets[0].Id);
         }
 
-        string departureCity = flight != null ? _airportLogic.GetDepartureCity(flight) : "Rotterdam";
-        string destination = flight != null ? _airportLogic.GetDestinationCity(flight) : "Unknown";
-        string departure = flight != null ? flight.DepartureDatetime : "Unknown";
+        string departureCity = flight != null
+            ? _airportLogic.GetDepartureCity(flight)
+            : "Rotterdam";
 
-        Console.WriteLine($"  Booking reference:  {tickets[0].BookingReference}");
+        string destination = flight != null
+            ? _airportLogic.GetDestinationCity(flight)
+            : "Unknown";
+
+        string departure = flight != null
+            ? flight.DepartureDatetime
+            : "Unknown";
+
+        Console.WriteLine(
+            $"  Booking reference:  {tickets[0].BookingReference}");
+
         Console.WriteLine();
         Console.WriteLine("  FLIGHT");
         Console.WriteLine("  ------------------------------------------------");
@@ -95,30 +109,58 @@ public class TicketPresentation
 
         for (int i = 0; i < tickets.Count; i++)
         {
-            Console.WriteLine($"  {i + 1}. {tickets[i].FirstName} {tickets[i].LastName}");
-            Console.WriteLine($"     Ticket number: #{tickets[i].Id}    Seat: {tickets[i].Seat}");
+            Console.WriteLine(
+                $"  {i + 1}. {tickets[i].FirstName} {tickets[i].LastName}");
+
+            Console.WriteLine(
+                $"     Ticket number: #{tickets[i].Id}    Seat: {tickets[i].Seat}");
+
+            FoodOrderHistoryPresentation.ShowFoodOrders(
+                tickets[i].Id);
+
             Console.WriteLine();
         }
 
-        if (returnFlight != null && returnTickets != null && returnTickets.Count > 0)
+        if (returnFlight != null &&
+            returnTickets != null &&
+            returnTickets.Count > 0)
         {
-            string returnDepartureCity = _airportLogic.GetDepartureCity(returnFlight);
-            string returnDestination = _airportLogic.GetDestinationCity(returnFlight);
-            string returnDeparture = returnFlight.DepartureDatetime;
+            string returnDepartureCity =
+                _airportLogic.GetDepartureCity(returnFlight);
+
+            string returnDestination =
+                _airportLogic.GetDestinationCity(returnFlight);
+
+            string returnDeparture =
+                returnFlight.DepartureDatetime;
 
             Console.WriteLine("  RETURN FLIGHT");
             Console.WriteLine("  ------------------------------------------------");
-            Console.WriteLine($"  Route:           {returnDepartureCity} -> {returnDestination}");
-            Console.WriteLine($"  Date:            {_flightLogic.GetDate(returnDeparture)}");
-            Console.WriteLine($"  Departure time:  {_flightLogic.GetTime(returnDeparture)}");
+
+            Console.WriteLine(
+                $"  Route:           {returnDepartureCity} -> {returnDestination}");
+
+            Console.WriteLine(
+                $"  Date:            {_flightLogic.GetDate(returnDeparture)}");
+
+            Console.WriteLine(
+                $"  Departure time:  {_flightLogic.GetTime(returnDeparture)}");
+
             Console.WriteLine();
             Console.WriteLine("  PASSENGERS (RETURN)");
             Console.WriteLine("  ------------------------------------------------");
 
             for (int i = 0; i < returnTickets.Count; i++)
             {
-                Console.WriteLine($"  {i + 1}. {returnTickets[i].FirstName} {returnTickets[i].LastName}");
-                Console.WriteLine($"     Ticket number: #{returnTickets[i].Id}    Seat: {returnTickets[i].Seat}");
+                Console.WriteLine(
+                    $"  {i + 1}. {returnTickets[i].FirstName} {returnTickets[i].LastName}");
+
+                Console.WriteLine(
+                    $"     Ticket number: #{returnTickets[i].Id}    Seat: {returnTickets[i].Seat}");
+
+                FoodOrderHistoryPresentation.ShowFoodOrders(
+                    returnTickets[i].Id);
+
                 Console.WriteLine();
             }
         }
@@ -155,7 +197,8 @@ public class TicketPresentation
             return;
         }
 
-        List<TicketModel> tickets = ticketLogic.GetTicketsForAccount(account.Id);
+        List<TicketModel> tickets =
+            ticketLogic.GetTicketsForAccount(account.Id);
 
         if (tickets.Count == 0)
         {
@@ -167,7 +210,9 @@ public class TicketPresentation
             return;
         }
 
-        Console.WriteLine($"  Bookings of {account.FirstName} {account.LastName}");
+        Console.WriteLine(
+            $"  Bookings of {account.FirstName} {account.LastName}");
+
         Console.WriteLine();
 
         // Tickets with the same booking reference and flight belong to the same flight section
@@ -176,32 +221,59 @@ public class TicketPresentation
 
         for (int i = 0; i < tickets.Count; i++)
         {
-            if (tickets[i].BookingReference != currentReference || tickets[i].FlightId != currentFlightId)
+            if (tickets[i].BookingReference != currentReference ||
+                tickets[i].FlightId != currentFlightId)
             {
                 currentReference = tickets[i].BookingReference;
                 currentFlightId = tickets[i].FlightId;
 
-                FlightModel? flight = _flightLogic.GetFlightById(tickets[i].FlightId);
-                string departureCity = flight != null ? _airportLogic.GetDepartureCity(flight) : "Rotterdam";
-                string destination = flight != null ? _airportLogic.GetDestinationCity(flight) : "Unknown";
-                string departure = flight != null ? flight.DepartureDatetime : "Unknown";
+                FlightModel? flight =
+                    _flightLogic.GetFlightById(tickets[i].FlightId);
+
+                string departureCity = flight != null
+                    ? _airportLogic.GetDepartureCity(flight)
+                    : "Rotterdam";
+
+                string destination = flight != null
+                    ? _airportLogic.GetDestinationCity(flight)
+                    : "Unknown";
+
+                string departure = flight != null
+                    ? flight.DepartureDatetime
+                    : "Unknown";
 
                 Console.WriteLine("==================================================");
                 Console.WriteLine($"  Booking reference:  {currentReference}");
                 Console.WriteLine("--------------------------------------------------");
-                Console.WriteLine($"  Route:           {departureCity} -> {destination}");
-                Console.WriteLine($"  Date:            {_flightLogic.GetDate(departure)}");
-                Console.WriteLine($"  Departure time:  {_flightLogic.GetTime(departure)}");
+
+                Console.WriteLine(
+                    $"  Route:           {departureCity} -> {destination}");
+
+                Console.WriteLine(
+                    $"  Date:            {_flightLogic.GetDate(departure)}");
+
+                Console.WriteLine(
+                    $"  Departure time:  {_flightLogic.GetTime(departure)}");
+
                 Console.WriteLine();
                 Console.WriteLine("  Passengers:");
             }
 
-            Console.WriteLine($"   - {tickets[i].FirstName} {tickets[i].LastName}");
-            Console.WriteLine($"     Ticket number: #{tickets[i].Id}    Seat: {tickets[i].Seat}");
+            Console.WriteLine(
+                $"   - {tickets[i].FirstName} {tickets[i].LastName}");
+
+            Console.WriteLine(
+                $"     Ticket number: #{tickets[i].Id}    Seat: {tickets[i].Seat}");
+
+            FoodOrderHistoryPresentation.ShowFoodOrders(
+                tickets[i].Id);
 
             // Add an empty line after the last ticket of this flight section
             bool isLastTicket = i == tickets.Count - 1;
-            if (isLastTicket || tickets[i + 1].BookingReference != currentReference || tickets[i + 1].FlightId != currentFlightId)
+
+            if (isLastTicket ||
+                tickets[i + 1].BookingReference != currentReference ||
+                tickets[i + 1].FlightId != currentFlightId)
             {
                 Console.WriteLine();
             }
@@ -212,7 +284,8 @@ public class TicketPresentation
         Console.ReadKey();
     }
 
-    public static void RemoveTicketForCustomer(AccountModel account) //ticket will still exist in database, but user does not see it anymore
+    public static void RemoveTicketForCustomer(
+        AccountModel account) //ticket will still exist in database, but user does not see it anymore
     {
         Console.Clear();
 
@@ -245,14 +318,11 @@ public class TicketPresentation
                 {
                     if (AllAccTickets[i].Id == ticketId)
                     {
-
                         AllAccTickets.RemoveAt(i);
                         Console.ReadKey(true);
                         break;
-
                     }
                 }
-
             }
             else
             {
@@ -263,6 +333,5 @@ public class TicketPresentation
                 Console.ReadKey();
             }
         }
-
     }
 }
