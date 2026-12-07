@@ -153,7 +153,11 @@ public class ReservationAccess
         FlightModel? returnFlight,
         List<PassengerModel> passengers,
         List<Int64> outboundSeatIds,
-        List<Int64>? returnSeatIds)
+        List<Int64>? returnSeatIds,
+        List<List<FoodOrderModel>>? outboundFoodOrders = null,
+        List<List<FoodOrderModel>>? returnFoodOrders = null,
+        double? outboundFinalPrice = null,
+        double? returnFinalPrice = null)
     {
         using var connection = new SqliteConnection(
             "Data Source=DataSources/database.db");
@@ -216,7 +220,8 @@ public class ReservationAccess
             Int64 outboundReservationId = InsertReservation(
                 outboundFlight.Id,
                 outboundSeatIds,
-                null);
+                null,
+                outboundFinalPrice);
 
             List<Int64> reservationIds = new()
             {
@@ -230,7 +235,8 @@ public class ReservationAccess
                 returnReservationId = InsertReservation(
                     returnFlight.Id,
                     returnSeatIds,
-                    outboundReservationId);
+                    outboundReservationId,
+                    returnFinalPrice);
 
                 reservationIds.Add(returnReservationId.Value);
 
@@ -247,7 +253,7 @@ public class ReservationAccess
                     transaction);
             }
 
-            // Save passengers and link them to tickets.
+            // Save passengers, tickets and food orders.
             for (int i = 0; i < passengers.Count; i++)
             {
                 PassengerModel passenger = passengers[i];
@@ -274,18 +280,36 @@ public class ReservationAccess
                         },
                         transaction);
 
-                InsertTicket(
+                // Create the outbound ticket and retrieve its ID.
+                Int64 outboundTicketId = InsertTicket(
                     passengerId,
                     outboundReservationId,
                     outboundSeatIds[i]);
 
+                // Save food orders for the outbound ticket.
+                if (outboundFoodOrders != null)
+                {
+                    SaveFoodOrders(
+                        outboundTicketId,
+                        outboundFoodOrders[i]);
+                }
+
                 if (returnReservationId.HasValue &&
                     returnSeatIds != null)
                 {
-                    InsertTicket(
+                    // Create the return ticket and retrieve its ID.
+                    Int64 returnTicketId = InsertTicket(
                         passengerId,
                         returnReservationId.Value,
                         returnSeatIds[i]);
+
+                    // Save food orders for the return ticket.
+                    if (returnFoodOrders != null)
+                    {
+                        SaveFoodOrders(
+                            returnTicketId,
+                            returnFoodOrders[i]);
+                    }
                 }
             }
 
@@ -355,7 +379,8 @@ public class ReservationAccess
         Int64 InsertReservation(
             Int64 flightId,
             List<Int64> seatIds,
-            Int64? bookingGroupId)
+            Int64? bookingGroupId,
+            double? finalPrice)
         {
             double? flightPrice =
                 connection.QuerySingleOrDefault<double?>(
@@ -414,20 +439,20 @@ public class ReservationAccess
                 {
                     AccountId = accountId,
                     FlightId = flightId,
-                    TicketPrice = totalPrice,
+                    TicketPrice = finalPrice ?? totalPrice,
                     Status = "Confirmed",
                     BookingGroupId = bookingGroupId
                 },
                 transaction);
         }
 
-        // Link passenger, reservation and seat.
-        void InsertTicket(
+        // Creates a ticket and returns its ID.
+        Int64 InsertTicket(
             Int64 passengerId,
             Int64 reservationId,
             Int64 seatId)
         {
-            connection.Execute(
+            return connection.ExecuteScalar<Int64>(
                 @"INSERT INTO Ticket
                     (passenger_id,
                      reservation_id,
@@ -435,7 +460,9 @@ public class ReservationAccess
                   VALUES
                     (@PassengerId,
                      @ReservationId,
-                     @SeatId)",
+                     @SeatId);
+
+                  SELECT last_insert_rowid();",
                 new
                 {
                     PassengerId = passengerId,
@@ -443,6 +470,29 @@ public class ReservationAccess
                     SeatId = seatId
                 },
                 transaction);
+        }
+
+        // Saves food orders linked to the created ticket.
+        void SaveFoodOrders(
+            Int64 ticketId,
+            List<FoodOrderModel> orders)
+        {
+            FoodOrderAccess foodOrderAccess =
+                new FoodOrderAccess();
+
+            foreach (FoodOrderModel order in orders)
+            {
+                FoodOrderModel savedOrder = new FoodOrderModel(
+                    0,
+                    ticketId,
+                    order.FoodId,
+                    order.Quantity);
+
+                foodOrderAccess.AddFoodOrder(
+                    savedOrder,
+                    connection,
+                    transaction);
+            }
         }
     }
 
@@ -516,5 +566,4 @@ public class ReservationAccess
 
         return reservations.Values.ToList();
     }
-
 }

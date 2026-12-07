@@ -1,22 +1,32 @@
+
 public class ReservationLogic
 {
     private readonly ReservationAccess _reservationAccess =
         new ReservationAccess();
+
+    private readonly FoodOrderLogic _foodOrderLogic =
+        new FoodOrderLogic();
 
     public List<FlightModel> GetFlights()
     {
         return _reservationAccess.GetFlights();
     }
 
-    public List<FlightModel> GetReturnFlights(FlightModel outboundFlight)
+    public List<FlightModel> GetReturnFlights(
+        FlightModel outboundFlight)
     {
-        List<FlightModel> allFlights = _reservationAccess.GetFlights();
-        List<FlightModel> returnFlights = new List<FlightModel>();
+        List<FlightModel> allFlights =
+            _reservationAccess.GetFlights();
+
+        List<FlightModel> returnFlights =
+            new List<FlightModel>();
 
         for (int i = 0; i < allFlights.Count; i++)
         {
-            if (allFlights[i].StartAirportId == outboundFlight.DestinationId &&
-                allFlights[i].DestinationId == outboundFlight.StartAirportId)
+            if (allFlights[i].StartAirportId ==
+                outboundFlight.DestinationId &&
+                allFlights[i].DestinationId ==
+                outboundFlight.StartAirportId)
             {
                 returnFlights.Add(allFlights[i]);
             }
@@ -25,13 +35,17 @@ public class ReservationLogic
         return returnFlights;
     }
 
-    public List<FlightModel> GetValidReturnFlights(FlightModel outboundFlight, List<FlightModel> flights)
+    public List<FlightModel> GetValidReturnFlights(
+        FlightModel outboundFlight,
+        List<FlightModel> flights)
     {
-        List<FlightModel> validReturnFlights = new List<FlightModel>();
+        List<FlightModel> validReturnFlights =
+            new List<FlightModel>();
 
         for (int i = 0; i < flights.Count; i++)
         {
-            if (IsValidReturnFlight(outboundFlight, flights[i]))
+            if (IsValidReturnFlight(
+                outboundFlight, flights[i]))
             {
                 validReturnFlights.Add(flights[i]);
             }
@@ -40,16 +54,24 @@ public class ReservationLogic
         return validReturnFlights;
     }
 
-    public bool IsValidReturnFlight(FlightModel outboundFlight, FlightModel returnFlight)
+    public bool IsValidReturnFlight(
+        FlightModel outboundFlight,
+        FlightModel returnFlight)
     {
-        if (returnFlight.StartAirportId != outboundFlight.DestinationId ||
-            returnFlight.DestinationId != outboundFlight.StartAirportId)
+        if (returnFlight.StartAirportId !=
+            outboundFlight.DestinationId ||
+            returnFlight.DestinationId !=
+            outboundFlight.StartAirportId)
         {
             return false;
         }
 
-        if (!TryParseFlightDateTime(outboundFlight.ArrivalDatetime, out DateTime outboundArrival) ||
-            !TryParseFlightDateTime(returnFlight.DepartureDatetime, out DateTime returnDeparture))
+        if (!TryParseFlightDateTime(
+                outboundFlight.ArrivalDatetime,
+                out DateTime outboundArrival) ||
+            !TryParseFlightDateTime(
+                returnFlight.DepartureDatetime,
+                out DateTime returnDeparture))
         {
             return false;
         }
@@ -57,9 +79,11 @@ public class ReservationLogic
         return returnDeparture > outboundArrival;
     }
 
-    private bool TryParseFlightDateTime(string value, out DateTime dateTime)
+    private bool TryParseFlightDateTime(
+        string value, out DateTime dateTime)
     {
-        return DateLogic.TryReadDateTime(value, out dateTime);
+        return DateLogic.TryReadDateTime(
+            value, out dateTime);
     }
 
     public bool IsValidPassengerCount(int passengerCount)
@@ -73,22 +97,22 @@ public class ReservationLogic
     }
 
     public List<Int64> SaveCompleteReservation(
-    Int64 accountId,
-    FlightModel outboundFlight,
-    FlightModel? returnFlight,
-    List<PassengerModel> passengers,
-    List<Int64> outboundSeatIds,
-    List<Int64>? returnSeatIds)
-{
-    return _reservationAccess.SaveCompleteReservation(
-        accountId,
-        outboundFlight,
-        returnFlight,
-        passengers,
-        outboundSeatIds,
-        returnSeatIds
-    );
-}
+        Int64 accountId,
+        FlightModel outboundFlight,
+        FlightModel? returnFlight,
+        List<PassengerModel> passengers,
+        List<Int64> outboundSeatIds,
+        List<Int64>? returnSeatIds)
+    {
+        return _reservationAccess.SaveCompleteReservation(
+            accountId,
+            outboundFlight,
+            returnFlight,
+            passengers,
+            outboundSeatIds,
+            returnSeatIds
+        );
+    }
 
     public bool IsValidName(string name)
     {
@@ -121,14 +145,16 @@ public class ReservationLogic
 
         DateTime birthDate;
 
-        bool parsed = DateLogic.TryReadDate(dateOfBirth.Trim(), out birthDate);
+        bool parsed = DateLogic.TryReadDate(
+            dateOfBirth.Trim(), out birthDate);
 
         if (!parsed)
         {
             return false;
         }
 
-        if (birthDate > DateTime.Today || birthDate.Year < 1900)
+        if (birthDate > DateTime.Today ||
+            birthDate.Year < 1900)
         {
             return false;
         }
@@ -145,7 +171,8 @@ public class ReservationLogic
 
         DateTime birthDate;
 
-        bool parsed = DateLogic.TryReadDate(dateOfBirth.Trim(), out birthDate);
+        bool parsed = DateLogic.TryReadDate(
+            dateOfBirth.Trim(), out birthDate);
 
         if (!parsed)
         {
@@ -207,29 +234,34 @@ public class ReservationLogic
         Int64 passengerId,
         Int64 reservationId)
     {
-        PassengerReservationModel passengerReservation = new PassengerReservationModel(
-            0,
-            passengerId,
-            reservationId
-        );
+        PassengerReservationModel passengerReservation =
+            new PassengerReservationModel(
+                0,
+                passengerId,
+                reservationId
+            );
 
-        return _reservationAccess.AddPassengerReservation(passengerReservation);
+        return _reservationAccess.AddPassengerReservation(
+            passengerReservation);
     }
 
-    public List<PassengerReservationModel> GetPassengersForReservation(Int64 reservationId)
+    public List<PassengerReservationModel>
+        GetPassengersForReservation(Int64 reservationId)
     {
-        return _reservationAccess.GetByReservationId(reservationId);
+        return _reservationAccess.GetByReservationId(
+            reservationId);
     }
 
-
-    public List<ReservationModel> GetReservationsForAccount(Int64 accountId)
+    public List<ReservationModel> GetReservationsForAccount(
+        Int64 accountId)
     {
         if (accountId <= 0)
         {
             throw new ArgumentException("Invalid account ID.");
         }
 
-        return _reservationAccess.GetReservationsByAccountId(accountId);
+        return _reservationAccess.GetReservationsByAccountId(
+            accountId);
     }
 
     public List<ReservationModel> GetAllReservations()
@@ -237,22 +269,176 @@ public class ReservationLogic
         return _reservationAccess.GetAllReservations();
     }
 
-
-
-    public List<ReservationDetailsModel> GetReservationDetailsForAccount(
-        long accountId)
+    public List<ReservationDetailsModel>
+        GetReservationDetailsForAccount(long accountId)
     {
         if (accountId <= 0)
         {
             throw new ArgumentException("Invalid account ID.");
         }
 
-        return _reservationAccess.GetReservationDetails(accountId);
+        return _reservationAccess.GetReservationDetails(
+            accountId);
     }
 
-    public List<ReservationDetailsModel> GetAllReservationDetails()
+    public List<ReservationDetailsModel>
+        GetAllReservationDetails()
     {
         return _reservationAccess.GetReservationDetails();
+    }
+
+    // Retrieves validated food totals for both flights.
+    public (double OutboundTotal, double ReturnTotal)
+        CalculateReservationFoodTotals(
+            List<List<FoodOrderModel>>? outboundFoodOrders,
+            List<List<FoodOrderModel>>? returnFoodOrders,
+            int passengerCount,
+            bool hasReturnFlight)
+    {
+        return _foodOrderLogic.CalculateReservationFoodTotals(
+            outboundFoodOrders,
+            returnFoodOrders,
+            passengerCount,
+            hasReturnFlight);
+    }
+
+    // Calculates the final reservation price including food costs.
+    public double CalculateFinalReservationPrice(
+        double reservationPrice,
+        double foodTotal)
+    {
+        if (!double.IsFinite(reservationPrice) ||
+            reservationPrice < 0)
+        {
+            throw new ArgumentException(
+                "Invalid reservation price.");
+        }
+
+        if (!double.IsFinite(foodTotal) ||
+            foodTotal < 0)
+        {
+            throw new ArgumentException(
+                "Invalid food total.");
+        }
+
+        double total = reservationPrice + foodTotal;
+
+        if (!double.IsFinite(total))
+        {
+            throw new ArgumentException(
+                "Invalid final reservation price.");
+        }
+
+        return total;
+    }
+
+    // Calculates the price of one flight including seats and food.
+    private double CalculateFlightFinalPrice(
+        FlightModel flight,
+        int passengerCount,
+        double seatTotal,
+        double foodTotal)
+    {
+        if (!double.IsFinite(flight.Price) ||
+            flight.Price < 0)
+        {
+            throw new ArgumentException(
+                "Invalid flight price.");
+        }
+
+        if (!double.IsFinite(seatTotal) ||
+            seatTotal < 0)
+        {
+            throw new ArgumentException(
+                "Invalid seat total.");
+        }
+
+        double flightTotal = CalculateTotalPrice(
+            flight.Price,
+            passengerCount);
+
+        double reservationPrice =
+            flightTotal + seatTotal;
+
+        return CalculateFinalReservationPrice(
+            reservationPrice,
+            foodTotal);
+    }
+
+    // Calculates food costs and final prices for the reservation.
+    public (
+        double OutboundFoodTotal,
+        double ReturnFoodTotal,
+        double OutboundFinalPrice,
+        double ReturnFinalPrice,
+        double TotalPrice)
+        CalculateReservationPrices(
+            FlightModel outboundFlight,
+            FlightModel? returnFlight,
+            int passengerCount,
+            double outboundSeatTotal,
+            double returnSeatTotal,
+            List<List<FoodOrderModel>>? outboundFoodOrders,
+            List<List<FoodOrderModel>>? returnFoodOrders)
+    {
+        if (outboundFlight == null)
+        {
+            throw new ArgumentException(
+                "An outbound flight is required.");
+        }
+
+        if (!IsValidPassengerCount(passengerCount))
+        {
+            throw new ArgumentException(
+                "Invalid passenger count.");
+        }
+
+        if (returnFlight == null && returnSeatTotal != 0)
+        {
+            throw new ArgumentException(
+                "Return seat costs require a return flight.");
+        }
+
+        var (outboundFoodTotal, returnFoodTotal) =
+            CalculateReservationFoodTotals(
+                outboundFoodOrders,
+                returnFoodOrders,
+                passengerCount,
+                returnFlight != null);
+
+        double outboundFinalPrice =
+            CalculateFlightFinalPrice(
+                outboundFlight,
+                passengerCount,
+                outboundSeatTotal,
+                outboundFoodTotal);
+
+        double returnFinalPrice = 0;
+
+        if (returnFlight != null)
+        {
+            returnFinalPrice = CalculateFlightFinalPrice(
+                returnFlight,
+                passengerCount,
+                returnSeatTotal,
+                returnFoodTotal);
+        }
+
+        double totalPrice =
+            outboundFinalPrice + returnFinalPrice;
+
+        if (!double.IsFinite(totalPrice))
+        {
+            throw new ArgumentException(
+                "Invalid total reservation price.");
+        }
+
+        return (
+            outboundFoodTotal,
+            returnFoodTotal,
+            outboundFinalPrice,
+            returnFinalPrice,
+            totalPrice);
     }
 
     public List<Int64> ConfirmReservation(
@@ -261,7 +447,11 @@ public class ReservationLogic
         FlightModel? returnFlight,
         List<PassengerModel> passengers,
         List<Int64> outboundSeatIds,
-        List<Int64>? returnSeatIds = null)
+        double outboundSeatTotal,
+        double returnSeatTotal,
+        List<Int64>? returnSeatIds = null,
+        List<List<FoodOrderModel>>? outboundFoodOrders = null,
+        List<List<FoodOrderModel>>? returnFoodOrders = null)
     {
         if (accountId <= 0)
         {
@@ -270,12 +460,14 @@ public class ReservationLogic
 
         if (outboundFlight == null)
         {
-            throw new ArgumentException("An outbound flight is required.");
+            throw new ArgumentException(
+                "An outbound flight is required.");
         }
 
         if (passengers == null || passengers.Count == 0)
         {
-            throw new ArgumentException("At least one passenger is required.");
+            throw new ArgumentException(
+                "At least one passenger is required.");
         }
 
         if (outboundSeatIds == null ||
@@ -312,30 +504,45 @@ public class ReservationLogic
             }
         }
 
-        if (outboundSeatIds.Distinct().Count() != outboundSeatIds.Count)
+        if (outboundSeatIds.Distinct().Count() !=
+            outboundSeatIds.Count)
         {
             throw new ArgumentException(
                 "Outbound seats must be unique.");
         }
 
         if (returnSeatIds != null &&
-            returnSeatIds.Distinct().Count() != returnSeatIds.Count)
+            returnSeatIds.Distinct().Count() !=
+            returnSeatIds.Count)
         {
             throw new ArgumentException(
                 "Return seats must be unique.");
         }
 
-        // The DataAccess method will save reservations,
-        // passengers and tickets in one database transaction.
+        // Validate food orders and calculate final prices.
+        var prices = CalculateReservationPrices(
+            outboundFlight,
+            returnFlight,
+            passengers.Count,
+            outboundSeatTotal,
+            returnSeatTotal,
+            outboundFoodOrders,
+            returnFoodOrders);
+
+        // Save the validated reservation in one transaction.
         return _reservationAccess.SaveCompleteReservation(
             accountId,
             outboundFlight,
             returnFlight,
             passengers,
             outboundSeatIds,
-            returnSeatIds
+            returnSeatIds,
+            outboundFoodOrders,
+            returnFoodOrders,
+            outboundFinalPrice: prices.OutboundFinalPrice,
+            returnFinalPrice: returnFlight != null
+                ? prices.ReturnFinalPrice
+                : null
         );
     }
-
-
 }
