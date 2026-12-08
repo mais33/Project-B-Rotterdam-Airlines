@@ -3,6 +3,22 @@ using Dapper;
 
 public class FoodOrderAccess
 {
+    public void CreateTable()
+    {
+        using var connection = new SqliteConnection(
+            "Data Source=DataSources/database.db");
+
+        string sql = @"CREATE TABLE IF NOT EXISTS FoodOrder (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        ticket_id INTEGER,
+        food_id INTEGER,
+        quantity INTEGER,
+        FOREIGN KEY (ticket_id) REFERENCES Ticket(id),
+        FOREIGN KEY (food_id) REFERENCES Food(id)
+        )";
+        connection.Execute(sql);
+    }
+
     // Saves a food order within the reservation transaction.
     public void AddFoodOrder(
         FoodOrderModel order,

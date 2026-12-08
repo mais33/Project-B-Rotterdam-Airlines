@@ -18,7 +18,7 @@ public class SeatLogic
         if (dbSeats.Count == 0)
         {
             SeedDatabaseSeats();
-            dbSeats = seatAccess.GetAllSeats();
+            dbSeats = seatAccess.GetAllSeats(); 
         }
 
         SeatModel[,] freshSeatMap = new SeatModel[16, 6];

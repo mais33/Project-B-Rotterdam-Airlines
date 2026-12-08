@@ -7,6 +7,20 @@ public class ReservationAccess
     private readonly SqliteConnection _connection =
         new SqliteConnection("Data Source=DataSources/database.db");
 
+    public void CreateTable()
+    {
+        string sql = @"CREATE TABLE IF NOT EXISTS Reservation (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            account_id INTEGER,
+            flight_id INTEGER,
+            ticket_price REAL,
+            status TEXT, booking_group_id INTEGER,
+            FOREIGN KEY (account_id) REFERENCES Account(id),
+            FOREIGN KEY (flight_id) REFERENCES Flight(id)
+        )";
+        _connection.Execute(sql);
+    }
+
     public void CreatePassengerReservationTable()
     {
         string sql = @"
