@@ -80,7 +80,7 @@ static class Menu
             Console.WriteLine("  [8] Log out");
             Console.WriteLine();
             Console.WriteLine("--------------------------------------------------");
-            Console.Write("  Choose an option (1-7): ");
+            Console.Write("  Choose an option (1-8): ");
 
             string choice = Console.ReadLine() ?? "";
 
@@ -127,7 +127,7 @@ static class Menu
 
                 default:
                     Console.WriteLine();
-                    Console.WriteLine("  > Invalid choice. Please choose a number from 1 to 7.");
+                    Console.WriteLine("  > Invalid choice. Please choose a number from 1 to 8.");
                     Console.WriteLine();
                     Console.WriteLine("  Press any key to continue...");
                     Console.ReadKey();

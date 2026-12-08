@@ -14,9 +14,9 @@ public class AccountManager
         {
             Console.Clear();
             Console.WriteLine();
-            Console.WriteLine("======================================================================");
-            Console.WriteLine("                           MANAGE ACCOUNTS                            ");
-            Console.WriteLine("======================================================================");
+            Console.WriteLine("==================================================");
+            Console.WriteLine("                 MANAGE ACCOUNTS                  ");
+            Console.WriteLine("==================================================");
             Console.WriteLine();
 
             List<AccountModel> allAccounts = accountsLogic.GetAllAccounts();
@@ -44,9 +44,9 @@ public class AccountManager
             }
 
             int backOption = allAccounts.Count + 1;
-            Console.WriteLine("----------------------------------------------------------------------");
+            Console.WriteLine("--------------------------------------------------");
             Console.WriteLine($"  [{backOption}] Back to Administrator Menu");
-            Console.WriteLine("----------------------------------------------------------------------");
+            Console.WriteLine("--------------------------------------------------");
             Console.Write($"  Choose an option (1-{backOption}): ");
 
             string input = Console.ReadLine() ?? "";
@@ -116,46 +116,92 @@ public class AccountManager
             Console.WriteLine($"  Status:        {status}");
             Console.WriteLine("  ------------------------------------------------");
             Console.WriteLine();
+            bool canChangeRole = account.Role == UserRole.Customer;
+
             Console.WriteLine("  Options:");
-            Console.WriteLine("  [1] Edit email");
-            Console.WriteLine("  [2] Edit role");
-            Console.WriteLine("  [3] Edit phone number");
-            Console.WriteLine("  [4] Edit account status");
-            Console.WriteLine("  [5] Back to accounts list");
-            Console.WriteLine();
-            Console.WriteLine("--------------------------------------------------");
-            Console.Write("  Choose an option (1-5): ");
-
-            string choice = Console.ReadLine() ?? "";
-
-            switch (choice)
+            if (canChangeRole)
             {
-                case "1":
-                    EditEmail(account);
-                    break;
+                Console.WriteLine("  [1] Edit email");
+                Console.WriteLine("  [2] Edit role");
+                Console.WriteLine("  [3] Edit phone number");
+                Console.WriteLine("  [4] Edit account status");
+                Console.WriteLine("  [5] Back to accounts list");
+                Console.WriteLine();
+                Console.WriteLine("--------------------------------------------------");
+                Console.Write("  Choose an option (1-5): ");
+            }
+            else
+            {
+                Console.WriteLine("  [1] Edit email");
+                Console.WriteLine("  [2] Edit phone number");
+                Console.WriteLine("  [3] Edit account status");
+                Console.WriteLine("  [4] Back to accounts list");
+                Console.WriteLine();
+                Console.WriteLine("--------------------------------------------------");
+                Console.Write("  Choose an option (1-4): ");
+            }
 
-                case "2":
-                    EditRole(account);
-                    break;
+            string choice = (Console.ReadLine() ?? "").Trim();
 
-                case "3":
-                    EditPhoneNumber(account);
-                    break;
+            if (canChangeRole)
+            {
+                switch (choice)
+                {
+                    case "1":
+                        EditEmail(account);
+                        break;
 
-                case "4":
-                    EditAccountStatus(account);
-                    break;
+                    case "2":
+                        EditRole(account);
+                        break;
 
-                case "5":
-                    return;
+                    case "3":
+                        EditPhoneNumber(account);
+                        break;
 
-                default:
-                    Console.WriteLine();
-                    Console.WriteLine("  > Invalid choice. Please choose 1, 2, 3, 4 or 5.");
-                    Console.WriteLine();
-                    Console.WriteLine("  Press any key to continue...");
-                    Console.ReadKey();
-                    break;
+                    case "4":
+                        EditAccountStatus(account);
+                        break;
+
+                    case "5":
+                        return;
+
+                    default:
+                        Console.WriteLine();
+                        Console.WriteLine("  > Invalid choice. Please choose 1, 2, 3, 4 or 5.");
+                        Console.WriteLine();
+                        Console.WriteLine("  Press any key to continue...");
+                        Console.ReadKey();
+                        break;
+                }
+            }
+            else
+            {
+                switch (choice)
+                {
+                    case "1":
+                        EditEmail(account);
+                        break;
+
+                    case "2":
+                        EditPhoneNumber(account);
+                        break;
+
+                    case "3":
+                        EditAccountStatus(account);
+                        break;
+
+                    case "4":
+                        return;
+
+                    default:
+                        Console.WriteLine();
+                        Console.WriteLine("  > Invalid choice. Please choose 1, 2, 3 or 4.");
+                        Console.WriteLine();
+                        Console.WriteLine("  Press any key to continue...");
+                        Console.ReadKey();
+                        break;
+                }
             }
         }
     }
@@ -201,6 +247,11 @@ public class AccountManager
 
     public void EditRole(AccountModel account)
     {
+        if (account.Role != UserRole.Customer)
+        {
+            return;
+        }
+
         Console.Clear();
         Console.WriteLine();
         Console.WriteLine("==================================================");
@@ -211,29 +262,26 @@ public class AccountManager
         Console.WriteLine($"  Current role:  {account.Role}");
         Console.WriteLine();
         Console.WriteLine("--------------------------------------------------");
-        Console.WriteLine($" {(account.Role == UserRole.Customer ? " [1] Set role to Admin" : "")}");
+        Console.WriteLine("  [1] Set role to Admin");
         Console.WriteLine("  [2] Back");
         Console.WriteLine("--------------------------------------------------");
-        Console.Write("  Choose an option (1-3): ");
+        Console.Write("  Choose an option (1-2): ");
 
-        string choice = Console.ReadLine() ?? "";
+        string choice = (Console.ReadLine() ?? "").Trim();
         Console.WriteLine();
 
         switch (choice)
         {
             case "1":
-                if (account.Role == UserRole.Customer)
+                account.Role = UserRole.Admin;
+                OperationResult editAcc = accountsLogic.EditAccount(account);
+                if (editAcc.Success)
                 {
-                    account.Role = UserRole.Admin;
-                    OperationResult editAcc = accountsLogic.EditAccount(account);
-                    if(editAcc.Success)
-                    {
-                        Console.WriteLine("  > Role succesfully updated Admin");
-                    }
+                    Console.WriteLine("  > Role successfully updated to Admin.");
                 }
                 else
                 {
-                    Console.WriteLine("  > Cannot change the role of an admin to customer");
+                    Console.WriteLine($"  > {editAcc.FailureMessage}");
                 }
                 break;
 
@@ -241,7 +289,7 @@ public class AccountManager
                 return;
 
             default:
-                Console.WriteLine("  > Invalid choice. Please choose 1, 2 or 3.");
+                Console.WriteLine("  > Invalid choice. Please choose 1 or 2.");
                 break;
         }
 

@@ -21,7 +21,7 @@ public static class CustomerMenu
             Console.WriteLine("  [6] Log out");
             Console.WriteLine();
             Console.WriteLine("--------------------------------------------------");
-            Console.Write("  Choose an option (1-5): ");
+            Console.Write("  Choose an option (1-6): ");
 
             string choice = Console.ReadLine() ?? "";
 
@@ -56,7 +56,7 @@ public static class CustomerMenu
 
                 default:
                     Console.WriteLine();
-                    Console.WriteLine("  > Invalid option. Please choose a number from 1 to 5.");
+                    Console.WriteLine("  > Invalid option. Please choose a number from 1 to 6.");
                     Console.WriteLine();
                     Console.WriteLine("  Press any key to continue...");
                     Console.ReadKey();
