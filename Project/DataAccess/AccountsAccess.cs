@@ -24,6 +24,28 @@ public class AccountsAccess
         )";
         _connection.Execute(sql);
     }
+
+    public void TestAccounts()
+    {
+        string sql = @"
+            INSERT INTO Account (first_name, last_name, email, phone_number, role, is_blocked, password) 
+            VALUES (@FirstName, @LastName, @Email, @PhoneNumber, @Role, @IsBlocked, @Password);";
+
+        var testAccounts = new[]
+        {
+            new{
+                FirstName = "Systeem", 
+                LastName = "Admin", 
+                Email = "admin@rotterdamairlines.nl", 
+                PhoneNumber = "0612345678", 
+                Role = 1, 
+                IsBlocked = false, 
+                Password = "AdminWachtwoord123!"
+                }
+        };
+
+        _connection.Execute(sql, testAccounts);
+    }
     
     public void Write(AccountModel account)
     {
