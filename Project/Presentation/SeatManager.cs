@@ -179,7 +179,10 @@ public class SeatManager
         }
 
         Console.Clear();
-        Console.WriteLine("=== SELECTED SEATS ===");
+        Console.WriteLine();
+        Console.WriteLine("==================================================");
+        Console.WriteLine("                  SELECTED SEATS                  ");
+        Console.WriteLine("==================================================");
         Console.WriteLine();
 
         SeatModel[,] finalMap =
@@ -194,7 +197,7 @@ public class SeatManager
                 if (seat != null && seat.Id == seatId)
                 {
                     Console.WriteLine(
-                        $"{seat.SeatNumber} - EUR {seat.Price:F2}");
+                        $"  {seat.SeatNumber} - EUR {seat.Price:F2}");
 
                     seatTotal += seat.Price;
                 }
@@ -202,14 +205,16 @@ public class SeatManager
         }
 
         Console.WriteLine();
+        Console.WriteLine("--------------------------------------------------");
         Console.WriteLine(
-            $"Total seat price: EUR {seatTotal:F2}");
+            $"  Total seat price: EUR {seatTotal:F2}");
+        Console.WriteLine("--------------------------------------------------");
 
         Console.WriteLine();
         Console.WriteLine(
-            "Seats selected. Continue to reservation confirmation.");
+            "  Seats selected. Continue to reservation confirmation.");
 
-        Console.WriteLine("Press any key to continue...");
+        Console.WriteLine("  Press any key to continue...");
         Console.ReadKey(true);
     }
 }

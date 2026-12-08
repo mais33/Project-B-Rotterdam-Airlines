@@ -43,6 +43,7 @@ public static class FlightSearch
 
             int passengerCount = AskPassengerCount();
 
+            Console.Clear();
             Console.WriteLine();
             Console.WriteLine("==================================================");
             Console.WriteLine("                  SEARCH RESULTS                  ");

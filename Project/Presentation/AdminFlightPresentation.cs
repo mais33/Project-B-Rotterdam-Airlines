@@ -6,9 +6,10 @@ public static class AdminFlightPresentation
     public static void Start()
     {
         Console.Clear();
-
         Console.WriteLine();
-        Console.WriteLine("=== Add New Flight ===");
+        Console.WriteLine("==================================================");
+        Console.WriteLine("                  ADD NEW FLIGHT                  ");
+        Console.WriteLine("==================================================");
         Console.WriteLine();
 
         // Get airports from the Logic layer.
@@ -16,28 +17,29 @@ public static class AdminFlightPresentation
 
         if (airports.Count == 0)
         {
-            Console.WriteLine("No airports available.");
-            Console.WriteLine("Press any key to return...");
+            Console.WriteLine("  > No airports available.");
+            Console.WriteLine("  Press any key to return...");
             Console.ReadKey();
             return;
         }
 
         // Show available airports.
-        Console.WriteLine("Available airports:");
+        Console.WriteLine("  Available airports:");
 
         foreach (AirportModel airport in airports)
         {
             Console.WriteLine(
-                $"{airport.Id}. {airport.City} - {airport.Name}"
+                $"  [{airport.Id}] {airport.City} - {airport.Name}"
             );
         }
+        Console.WriteLine();
 
         // Select departure airport.
         long departureAirportId = 0;
 
         while (true)
         {
-            Console.Write("Choose departure airport ID: ");
+            Console.Write("  Choose departure airport ID: ");
 
             string input = Console.ReadLine() ?? "";
 
@@ -47,7 +49,7 @@ public static class AdminFlightPresentation
                 break;
             }
 
-            Console.WriteLine("Invalid airport. Please try again.");
+            Console.WriteLine("  > Invalid airport. Please try again.");
         }
 
         // Select a different destination airport.
@@ -55,7 +57,7 @@ public static class AdminFlightPresentation
 
         while (true)
         {
-            Console.Write("Choose destination airport ID: ");
+            Console.Write("  Choose destination airport ID: ");
 
             string input = Console.ReadLine() ?? "";
 
@@ -67,7 +69,7 @@ public static class AdminFlightPresentation
             }
 
             Console.WriteLine(
-                "Invalid destination airport. Please choose a different airport."
+                "  > Invalid destination airport. Please choose a different airport."
             );
         }
 
@@ -77,7 +79,7 @@ public static class AdminFlightPresentation
         while (true)
         {
             Console.Write(
-                "Enter departure date and time (dd-mm-yyyy hh:mm): "
+                "  Enter departure date and time (dd-mm-yyyy hh:mm): "
             );
 
             string input = Console.ReadLine() ?? "";
@@ -90,7 +92,7 @@ public static class AdminFlightPresentation
             }
 
             Console.WriteLine(
-                "Invalid departure date. Please try again."
+                "  > Invalid departure date. Please try again."
             );
         }
 
@@ -100,7 +102,7 @@ public static class AdminFlightPresentation
         while (true)
         {
             Console.Write(
-                "Enter arrival date and time (dd-mm-yyyy hh:mm): "
+                "  Enter arrival date and time (dd-mm-yyyy hh:mm): "
             );
 
             string input = Console.ReadLine() ?? "";
@@ -116,7 +118,7 @@ public static class AdminFlightPresentation
             }
 
             Console.WriteLine(
-                "Invalid arrival date. Arrival must be after departure."
+                "  > Invalid arrival date. Arrival must be after departure."
             );
         }
 
@@ -143,29 +145,30 @@ public static class AdminFlightPresentation
         if (availablePlanes.Count == 0)
         {
             Console.WriteLine();
-            Console.WriteLine("No planes available for the selected time.");
-            Console.WriteLine("Press any key to return...");
+            Console.WriteLine("  > No planes available for the selected time.");
+            Console.WriteLine("  Press any key to return...");
             Console.ReadKey();
             return;
         }
 
         // Show available planes.
         Console.WriteLine();
-        Console.WriteLine("Available planes:");
+        Console.WriteLine("  Available planes:");
 
         foreach (PlaneModel plane in availablePlanes)
         {
             Console.WriteLine(
-                $"{plane.Id}. {plane.Name} - {plane.Model}"
+                $"  [{plane.Id}] {plane.Name} - {plane.Model}"
             );
         }
+        Console.WriteLine();
 
         // Select an available plane.
         long planeId = 0;
 
         while (true)
         {
-            Console.Write("Choose plane ID: ");
+            Console.Write("  Choose plane ID: ");
 
             string input = Console.ReadLine() ?? "";
 
@@ -176,7 +179,7 @@ public static class AdminFlightPresentation
             }
 
             Console.WriteLine(
-                "Invalid or unavailable plane. Please try again."
+                "  > Invalid or unavailable plane. Please try again."
             );
         }
 
@@ -185,7 +188,7 @@ public static class AdminFlightPresentation
 
         while (true)
         {
-            Console.Write("Enter ticket price (€): ");
+            Console.Write("  Enter ticket price (EUR): ");
 
             string input = Console.ReadLine() ?? "";
 
@@ -201,7 +204,7 @@ public static class AdminFlightPresentation
             }
 
             Console.WriteLine(
-                "Invalid price. Please enter a price greater than 0."
+                "  > Invalid price. Please enter a price greater than 0."
             );
         }
 
@@ -219,21 +222,25 @@ public static class AdminFlightPresentation
         };
 
         // Show flight overview before saving.
+        Console.Clear();
         Console.WriteLine();
-        Console.WriteLine("=== Flight Overview ===");
-        Console.WriteLine($"Departure airport ID: {departureAirportId}");
-        Console.WriteLine($"Destination airport ID: {destinationAirportId}");
-        Console.WriteLine($"Plane ID: {planeId}");
-        Console.WriteLine($"Departure: {DateLogic.DateTimeToText(departureDate)}");
-        Console.WriteLine($"Arrival: {DateLogic.DateTimeToText(arrivalDate)}");
-
+        Console.WriteLine("==================================================");
+        Console.WriteLine("                 FLIGHT OVERVIEW                  ");
+        Console.WriteLine("==================================================");
+        Console.WriteLine();
+        Console.WriteLine($"  Departure airport ID:    {departureAirportId}");
+        Console.WriteLine($"  Destination airport ID:  {destinationAirportId}");
+        Console.WriteLine($"  Plane ID:                {planeId}");
+        Console.WriteLine($"  Departure:               {DateLogic.DateTimeToText(departureDate)}");
+        Console.WriteLine($"  Arrival:                 {DateLogic.DateTimeToText(arrivalDate)}");
         Console.WriteLine(
-            $"Ticket price: €{price.ToString("F2", System.Globalization.CultureInfo.InvariantCulture)}"
+            $"  Ticket price:            EUR {price.ToString("F2", System.Globalization.CultureInfo.InvariantCulture)}"
         );
+        Console.WriteLine("--------------------------------------------------");
 
         // Confirm the new flight.
         Console.WriteLine();
-        Console.Write("Do you want to save this flight? (Y/N): ");
+        Console.Write("  Do you want to save this flight? (Y/N): ");
 
         string confirmation = Console.ReadLine() ?? "";
 
@@ -244,22 +251,22 @@ public static class AdminFlightPresentation
 
             if (success)
             {
-                Console.WriteLine("Flight added successfully!");
+                Console.WriteLine("  > Flight added successfully!");
             }
             else
             {
                 Console.WriteLine(
-                    "Failed to add flight. Invalid information or plane unavailable."
+                    "  > Failed to add flight. Invalid information or plane unavailable."
                 );
             }
         }
         else
         {
-            Console.WriteLine("Flight was not saved.");
+            Console.WriteLine("  > Flight was not saved.");
         }
 
         Console.WriteLine();
-        Console.WriteLine("Press any key to return...");
+        Console.WriteLine("  Press any key to return...");
         Console.ReadKey();
     }
 }
