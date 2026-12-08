@@ -15,22 +15,6 @@ public class Program
 
     static void CreateDatabase()
     {
-        // // Dit zoekt de database op in de bin/Debug map van de actuele build
-        // string baseDirectory = AppDomain.CurrentDomain.BaseDirectory;
-        // string dbFolder = Path.Combine(baseDirectory, "DataSources");
-        // string dbPath = Path.Combine(dbFolder, "database.db");
-
-        // if (!Directory.Exists(dbFolder))
-        // {
-        //     Directory.CreateDirectory(dbFolder);
-        // }
-
-        // // Als de database al bestaat, stoppen we direct (seeding gebeurt dus maar 1 keer)
-        // if (File.Exists(dbPath))
-        // {
-        //     return; 
-        // }
-
         AccountsAccess accountsAccess = new();
         AirportAccess airportAccess = new();
         FlightAccess flightAccess = new();
