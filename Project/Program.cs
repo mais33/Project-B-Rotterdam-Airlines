@@ -26,6 +26,16 @@ static void CreateDatabase()
     seatAccess.CreateTable();
     ticketAccess.CreateTable();
     reservationAccess.CreateTable();
+
+
+    // run this code to seed the database. If you want to change data, you need to first delete the database an make a new database: (database.db)
+
+
+    // accountsAccess.SeedAccounts();
+    // airportAccess.SeedAirports();
+    // foodAccess.SeedFood();
+    // planeAccess.SeedPlanes();
+    // flightAccess.SeedFlights(); 
 }
 
 CreateDatabase();

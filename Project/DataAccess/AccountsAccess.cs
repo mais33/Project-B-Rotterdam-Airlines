@@ -25,7 +25,7 @@ public class AccountsAccess
         _connection.Execute(sql);
     }
 
-    public void TestAccounts()
+    public void SeedAccounts()
     {
         string sql = @"
             INSERT INTO Account (first_name, last_name, email, phone_number, role, is_blocked, password) 
@@ -34,13 +34,31 @@ public class AccountsAccess
         var testAccounts = new[]
         {
             new{
-                FirstName = "Systeem", 
-                LastName = "Admin", 
-                Email = "admin@rotterdamairlines.nl", 
+                FirstName = "Test", 
+                LastName = "Customer", 
+                Email = "customer@test.nl", 
                 PhoneNumber = "0612345678", 
                 Role = 1, 
                 IsBlocked = false, 
-                Password = "AdminWachtwoord123!"
+                Password = "Test1234!"
+                },
+            new{
+                FirstName = "Test", 
+                LastName = "Admin", 
+                Email = "admin@test.nl", 
+                PhoneNumber = "0612345678", 
+                Role = 1, 
+                IsBlocked = false, 
+                Password = "Test1234!"
+                },
+            new{
+                FirstName = "Sara", 
+                LastName = "Tester", 
+                Email = "sara@test.nl", 
+                PhoneNumber = "0612345678", 
+                Role = 1, 
+                IsBlocked = false, 
+                Password = "Test@12345"
                 }
         };
 

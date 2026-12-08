@@ -10,6 +10,7 @@ public class LuggageAccess
     {
         string sql = $@"CREATE TABLE IF NOT EXISTS {Table} (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
+            ticket_id INTEGER,
             max_weight INTEGER,
             price REAL,
             FOREIGN KEY (ticket_id) REFERENCES Ticket(id)

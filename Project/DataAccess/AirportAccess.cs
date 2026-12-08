@@ -17,6 +17,26 @@ public class AirportAccess
         _connection.Execute(sql);
     }
 
+    public void SeedAirports()
+    {
+        string sql = @"
+            INSERT INTO Airport (city, name) 
+            VALUES (@City, @Name);";
+
+        var Airports = new[]
+        {
+            new { City = "Rotterdam", Name = "Rotterdam The Hague Airport" },
+            new { City = "Barcelona", Name = "Barcelona-El Prat Airport" },
+            new { City = "London", Name = "London City Airport" },
+            new { City = "Malaga", Name = "Malaga Airport" },
+            new { City = "Rome", Name = "Rome Fiumicino Airport" },
+            new { City = "Istanbul", Name = "Istanbul Airport" },
+            new { City = "Dublin", Name = "Dublin Airport" },
+        };
+
+        _connection.Execute(sql, Airports);;
+    }
+
     public List<AirportModel> GetAll()
     {
         string sql = "SELECT id AS Id, city AS City, name AS Name FROM Airport";
