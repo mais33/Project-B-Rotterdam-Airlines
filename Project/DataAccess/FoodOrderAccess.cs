@@ -8,11 +8,13 @@ public class FoodOrderAccess
         using var connection = new SqliteConnection(
             "Data Source=DataSources/database.db");
 
-        string sql = @"CREATE TABLE IF NOT EXISTS Food (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            name TEXT,
-            category TEXT,
-            price REAL
+        string sql = @"CREATE TABLE IF NOT EXISTS FoodOrder (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        ticket_id INTEGER,
+        food_id INTEGER,
+        quantity INTEGER,
+        FOREIGN KEY (ticket_id) REFERENCES Ticket(id),
+        FOREIGN KEY (food_id) REFERENCES Food(id)
         )";
         connection.Execute(sql);
     }

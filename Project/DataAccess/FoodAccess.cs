@@ -25,27 +25,31 @@ public class FoodAccess
         using SqliteConnection connection =
             new SqliteConnection(_connectionString);
 
-        string sql = @"
-            INSERT INTO Food (name, category, price) 
-            VALUES (@Name, @Category, @Price);";
-
-        var Planes = new[]
+        int foodCount = connection.ExecuteScalar<int>("SELECT COUNT(1) FROM Food;");
+        if (foodCount == 0)
         {
-            new { Name = "Chips", Category = "Warm Meals", Price = 2.5 },
-            new { Name = "Chocolate", Category = "Warm Meals", Price = 2.0 },
-            new { Name = "Cookies", Category = "Warm Meals", Price = 2.5 },
-            new { Name = "Sandwich", Category = "Warm Meals", Price = 4.5 },
-            new { Name = "Nuts", Category = "Warm Meals", Price = 3.0 },
-            new { Name = "Muffin", Category = "Warm Meals", Price = 3.5 },
-            new { Name = "Water", Category = "Warm Meals", Price = 2.0 },
-            new { Name = "Cola", Category = "Warm Meals", Price = 3.0 },
-            new { Name = "Fanta", Category = "Warm Meals", Price = 3.0},
-            new { Name = "Orange Juice", Category = "Warm Meals", Price = 3.5 },
-            new { Name = "Coffee", Category = "Warm Meals", Price = 3.0},
-            new { Name = "Tea", Category = "Warm Meals", Price = 2.5 },
-        };
+            string sql = @"
+                INSERT INTO Food (name, category, price) 
+                VALUES (@Name, @Category, @Price);";
 
-        connection.Execute(sql, Planes);
+            var Food = new[]
+            {
+                new { Name = "Chips", Category = "Snacks", Price = 2.5 },
+                new { Name = "Chocolate", Category = "Snacks", Price = 2.0 },
+                new { Name = "Cookies", Category = "Snacks", Price = 2.5 },
+                new { Name = "Sandwich", Category = "Snacks", Price = 4.5 },
+                new { Name = "Nuts", Category = "Snacks", Price = 3.0 },
+                new { Name = "Muffin", Category = "Snacks", Price = 3.5 },
+                new { Name = "Water", Category = "Drinks", Price = 2.0 },
+                new { Name = "Cola", Category = "Drinks", Price = 3.0 },
+                new { Name = "Fanta", Category = "Drinks", Price = 3.0},
+                new { Name = "Orange Juice", Category = "Drinks", Price = 3.5 },
+                new { Name = "Coffee", Category = "Drinks", Price = 3.0},
+                new { Name = "Tea", Category = "Drinks", Price = 2.5 },
+            };
+
+            connection.Execute(sql, Food);
+        }
     }
 
     // Retrieves all food and drink items.

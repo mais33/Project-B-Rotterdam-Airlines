@@ -21,22 +21,27 @@ public class PlaneAccess
 
     public void SeedPlanes()
     {
-        string sql = @"
-            INSERT INTO Plane (name, model) 
-            VALUES (@Name, @Model);";
+        int planeCount = _connection.ExecuteScalar<int>("SELECT COUNT(1) FROM Plane;");
 
-        var Planes = new[]
+        if (planeCount == 0)
         {
-            new { Name = "Rotterdam Airlines 01", Model = "Boeing 737-800" },
-            new { Name = "Rotterdam Airlines 02", Model = "Boeing 737-800" },
-            new { Name = "Rotterdam Airlines 03", Model = "Boeing 737-800" },
-            new { Name = "Rotterdam Airlines 05", Model = "Boeing 737-800" },
-            new { Name = "Rotterdam Airlines 012", Model = "Boeing 737-800" },
-            new { Name = "Rotterdam Airlines 06", Model = "Airbus A320" },
-            new { Name = "Rotterdam Airlines 07", Model = "Embraer 190" }
-        };
+            string sql = @"
+                INSERT INTO Plane (name, model) 
+                VALUES (@Name, @Model);";
 
-        _connection.Execute(sql, Planes);
+            var Planes = new[]
+            {
+                new { Name = "Rotterdam Airlines 01", Model = "Boeing 737-800" },
+                new { Name = "Rotterdam Airlines 02", Model = "Boeing 737-800" },
+                new { Name = "Rotterdam Airlines 03", Model = "Boeing 737-800" },
+                new { Name = "Rotterdam Airlines 05", Model = "Boeing 737-800" },
+                new { Name = "Rotterdam Airlines 012", Model = "Boeing 737-800" },
+                new { Name = "Rotterdam Airlines 06", Model = "Airbus A320" },
+                new { Name = "Rotterdam Airlines 07", Model = "Embraer 190" }
+            };
+
+            _connection.Execute(sql, Planes);
+        }
     }
     
     public List<PlaneModel> GetAllPlanes()

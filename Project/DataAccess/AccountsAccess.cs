@@ -2,12 +2,11 @@ using Microsoft.Data.Sqlite;
 
 using Dapper;
 using SQLitePCL;
-
+using Microsoft.AspNetCore.Identity;
 
 public class AccountsAccess
 {
     private readonly SqliteConnection _connection = new SqliteConnection($"Data Source=DataSources/database.db");
-
     private const string Table = "Account";
 
     public void CreateTable()
@@ -27,42 +26,49 @@ public class AccountsAccess
 
     public void SeedAccounts()
     {
-        string sql = @"
-            INSERT INTO Account (first_name, last_name, email, phone_number, role, is_blocked, password) 
-            VALUES (@FirstName, @LastName, @Email, @PhoneNumber, @Role, @IsBlocked, @Password);";
+        int accountCount = _connection.ExecuteScalar<int>("SELECT COUNT(1) FROM Account;");
 
-        var testAccounts = new[]
+        if (accountCount == 0)
         {
-            new{
-                FirstName = "Test", 
-                LastName = "Customer", 
-                Email = "customer@test.nl", 
-                PhoneNumber = "0612345678", 
-                Role = 1, 
-                IsBlocked = false, 
-                Password = "Test1234!"
-                },
-            new{
-                FirstName = "Test", 
-                LastName = "Admin", 
-                Email = "admin@test.nl", 
-                PhoneNumber = "0612345678", 
-                Role = 1, 
-                IsBlocked = false, 
-                Password = "Test1234!"
-                },
-            new{
-                FirstName = "Sara", 
-                LastName = "Tester", 
-                Email = "sara@test.nl", 
-                PhoneNumber = "0612345678", 
-                Role = 1, 
-                IsBlocked = false, 
-                Password = "Test@12345"
-                }
-        };
+            string sql = @"
+                INSERT INTO Account (first_name, last_name, email, phone_number, role, is_blocked, password) 
+                VALUES (@FirstName, @LastName, @Email, @PhoneNumber, @Role, @IsBlocked, @Password);";
 
-        _connection.Execute(sql, testAccounts);
+            var hasher = new PasswordHasher<object>();
+
+            var testAccounts = new[]
+            {
+                new{
+                    FirstName = "Test", 
+                    LastName = "Customer", 
+                    Email = "customer@test.nl", 
+                    PhoneNumber = "0612345678", 
+                    Role = 1, 
+                    IsBlocked = false, 
+                    Password = hasher.HashPassword(null!, "Test1234!")
+                    },
+                new{
+                    FirstName = "Test", 
+                    LastName = "Admin", 
+                    Email = "admin@test.nl", 
+                    PhoneNumber = "0612345678", 
+                    Role = 2, 
+                    IsBlocked = false, 
+                    Password = hasher.HashPassword(null!, "Test1234!")
+                    },
+                new{
+                    FirstName = "Sara", 
+                    LastName = "Tester", 
+                    Email = "sara@test.nl", 
+                    PhoneNumber = "0612345678", 
+                    Role = 1, 
+                    IsBlocked = false, 
+                    Password = hasher.HashPassword(null!, "Test@12345")
+                    }
+            };
+
+            _connection.Execute(sql, testAccounts);
+        }
     }
     
     public void Write(AccountModel account)
