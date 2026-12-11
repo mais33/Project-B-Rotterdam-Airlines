@@ -6,9 +6,78 @@ public static class ReservationPresentation
     private static AirportLogic airportLogic = new AirportLogic();
     private static TicketLogic ticketLogic = new();
     private static LuggageLogic luggageLogic = new LuggageLogic();
+    private static EditFlight editFlight = new();
 
     public static int passengerCount = 0;
     public static Int64 reservationId = 0;
+
+    
+    private static FlightModel AskFlight(List<FlightModel> flights)
+    {
+
+        while(true)
+        {
+            Console.WriteLine(" Enter the corresponding id to select a flight");
+            string idInput = Console.ReadLine() ?? "";
+
+            if (int.TryParse(idInput, out int choice))
+            {
+                if(choice > 0 && choice <= flights.Count)
+                { 
+                    return flights[choice - 1];
+                }
+                else
+                {
+                    Console.WriteLine();
+                    Console.WriteLine("  > Invalid choice. Please choose a number from the list.");
+                    Console.WriteLine();
+                    Console.WriteLine("  Press any key to continue...");
+                    Console.ReadKey();
+                }
+            }
+            else
+            {
+                Console.WriteLine();
+                Console.WriteLine("  > Please enter a valid number.");
+                Console.WriteLine();
+                Console.WriteLine("  Press any key to continue...");
+                Console.ReadKey();
+            }
+        }
+
+    }
+    private static void FlightsOverview(List<FlightModel> flights)
+    {
+        Console.Clear();
+        Console.WriteLine();
+        Console.WriteLine("==================================================");
+        Console.WriteLine("                FLIGHTS OVERVIEW                  ");
+        Console.WriteLine("==================================================");
+        Console.WriteLine();
+
+        if (flights.Count == 0)
+        {
+            Console.WriteLine("  > No flights available at the moment.");
+            Console.WriteLine();
+        }
+        else
+        {
+            for (int i = 0; i < flights.Count; i++)
+            {
+                FlightModel flight = flights[i];
+
+                string departure = airportLogic.GetDepartureCity(flight);
+                string destination = airportLogic.GetDestinationCity(flight);
+
+                Console.WriteLine($"  [{i + 1}] {departure} -> {destination}");
+                Console.WriteLine($"      Departure:  {flight.DepartureDatetime}");
+                Console.WriteLine($"      Price:      EUR {flight.Price:0.00}");
+                Console.WriteLine();
+            }
+        }
+
+        Console.WriteLine("--------------------------------------------------");
+    }
 
     public static void Start(AccountModel account)
     {
@@ -62,44 +131,47 @@ public static class ReservationPresentation
         Console.WriteLine("==================================================");
         Console.WriteLine("                  SEARCH FLIGHTS                  ");
         Console.WriteLine("==================================================");
-        Console.WriteLine();
+        Console.WriteLine(editFlight.AllAirportsOverview());
+        Console.WriteLine("Please enter the starting airport to see available flights");
+        
+        string choice = Console.ReadLine() ?? "";
+        List<FlightModel> allFlights = new();
 
-        List<AirportModel> airports = airportLogic.GetAirports();
-        List<string> cities = new List<string>();
-
-        foreach (AirportModel airport in airports)
+        if(int.TryParse(choice, out int airportId))
         {
-            cities.Add(airport.City);
+            allFlights = flightLogic.GetFlightsByDepartureAirport(airportId);
+        }
+        else
+        {
+            Console.WriteLine();
+            Console.WriteLine("  > Invalid choice. Please choose a number from the list.");
+            Console.WriteLine();
+            Console.WriteLine("  Press any key to continue...");
+            Console.ReadKey();
         }
 
-        Console.WriteLine($"  Cities: {string.Join(", ", cities)}");
-        Console.WriteLine();
+        FlightsOverview(allFlights);
 
-        AirportModel startAirport;
-        AirportModel destinationAirport;
-
-        while (true)
+        if (allFlights.Count == 0)
         {
-            startAirport = AskCity("  Coming from:     ");
-            destinationAirport = AskCity("  Going to:        ");
-
-            if (startAirport.Id != destinationAirport.Id)
-            {
-                break;
-            }
-
-            Console.WriteLine();
-            Console.WriteLine(
-                "  > Departure and destination cannot be the same.");
-            Console.WriteLine();
+            Console.WriteLine("  Press any key to return to the menu...");
+            Console.ReadKey();
+            return; 
         }
 
-        DateTime departureDate = AskDate(
-            "  Departure date (dd-mm-yyyy): ",
-            null
-        );
+        FlightModel selectedFlight = AskFlight(allFlights);
+
+        AirportModel startAirport = airportLogic.GetAirportById(selectedFlight .StartAirportId);
+        AirportModel destinationAirport = airportLogic.GetAirportById(selectedFlight .DestinationId);
+
+        string pureDepartureDateText = flightLogic.GetDate(selectedFlight .DepartureDatetime);
+        string pureArrivalDateText = flightLogic.GetDate(selectedFlight .ArrivalDatetime);
+
+        flightLogic.TryParseDate(pureDepartureDateText, out DateTime departureDate);
+        flightLogic.TryParseDate(pureArrivalDateText, out DateTime arrivalDate);
 
         DateTime returnDate = departureDate;
+        FlightModel? returnFlight = null;
 
         if (isRoundTrip)
         {
@@ -110,79 +182,11 @@ public static class ReservationPresentation
         }
 
         // Search outbound flights
-        List<FlightModel> flights = flightLogic.SearchFlights(
-            startAirport,
-            destinationAirport,
-            departureDate
-        );
-
-        if (flights.Count == 0)
-        {
-            Console.WriteLine();
-            Console.WriteLine(
-                "  > No flights found for this route and date.");
-            Console.WriteLine("  Press any key to return...");
-            Console.ReadKey();
-            return;
-        }
-
-        Console.WriteLine();
-        Console.WriteLine("  Available flights:\n");
-
-        for (int i = 0; i < flights.Count; i++)
-        {
-            string departureCity = airportLogic.GetDepartureCity(flights[i]);
-            string destination = airportLogic.GetDestinationCity(flights[i]);
-
-            Console.WriteLine($"  [{i + 1}] {departureCity} -> {destination}");
-            Console.WriteLine($"      Departure:  {flights[i].DepartureDatetime}");
-            Console.WriteLine($"      Price:      EUR {flights[i].Price:0.00}");
-            Console.WriteLine();
-        }
-
-        int backOption = flights.Count + 1;
-
-        Console.WriteLine("--------------------------------------------------");
-        Console.WriteLine($"  [{backOption}] Back to Customer Menu");
-        Console.WriteLine("--------------------------------------------------");
-
-        int flightChoice = 0;
-
-        while (true)
-        {
-            Console.Write($"  Choose a flight (1-{backOption}): ");
-            string input = Console.ReadLine() ?? "";
-
-            if (int.TryParse(input, out flightChoice))
-            {
-                if (flightChoice == backOption)
-                {
-                    return;
-                }
-
-                if (flightChoice >= 1 &&
-                    flightChoice <= flights.Count)
-                {
-                    break;
-                }
-            }
-
-            Console.WriteLine();
-            Console.WriteLine(
-                $"  > Invalid choice. Please choose a number between 1 and {backOption}.");
-            Console.WriteLine();
-        }
-
-        FlightModel selectedFlight = flights[flightChoice - 1];
-
         string selectedDepartureCity =
             airportLogic.GetDepartureCity(selectedFlight);
 
         string selectedDestination =
             airportLogic.GetDestinationCity(selectedFlight);
-
-        // Return flight
-        FlightModel? returnFlight = null;
 
         if (isRoundTrip)
         {

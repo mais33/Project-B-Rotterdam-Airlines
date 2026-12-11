@@ -13,7 +13,7 @@ public class EditFlight
         EditSelect();
     }
 
-    public void FlightsOverview(List<FlightModel> flights)
+    private void FlightsOverview(List<FlightModel> flights)
     {
         Console.Clear();
         Console.WriteLine();
