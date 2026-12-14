@@ -1,10 +1,12 @@
 using Microsoft.Data.Sqlite;
 using Dapper;
 
-public class LuggageAccess
+public class LuggageAccess : IDataAccess<LuggageModel>
 {
     private readonly SqliteConnection _connection =
         new SqliteConnection("Data Source=DataSources/database.db");
+
+    private const string Table = "Luggage";
 
     public void CreateTable()
     {
@@ -78,5 +80,24 @@ public class LuggageAccess
             sql,
             new { TicketId = ticketId }
         ).ToList();
+    }
+
+    public LuggageModel? GetById(Int64 id)
+    {
+
+        string sql = $@"SELECT 
+                id AS Id, 
+                ticket_id AS TicketId, 
+                weight AS Weight, 
+                price AS Price 
+            FROM {Table} 
+            WHERE id = @Id;";
+
+        return _connection.QueryFirstOrDefault<LuggageModel>(sql, new { Id = id });
+    }
+
+    public void Write(LuggageModel luggage)
+    {
+        AddLuggage(luggage);
     }
 }

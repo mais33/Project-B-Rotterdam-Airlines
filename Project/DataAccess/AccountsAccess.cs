@@ -3,7 +3,7 @@ using Microsoft.Data.Sqlite;
 using Dapper;
 
 
-public class AccountsAccess
+public class AccountsAccess : IDataAccess<AccountModel>
 {
     private readonly SqliteConnection _connection = new SqliteConnection($"Data Source=DataSources/database.db");
 
@@ -20,6 +20,12 @@ public class AccountsAccess
     {
         string sql = $"SELECT * FROM {Table} WHERE email = @Email";
         return _connection.QueryFirstOrDefault<AccountModel>(sql, new { Email = email });
+    }
+
+    public AccountModel? GetById(Int64 id)
+    {
+        string sql = $"SELECT * FROM {Table} WHERE id = @Id";
+        return _connection.QueryFirstOrDefault<AccountModel>(sql, new { Id = id });
     }
 
 

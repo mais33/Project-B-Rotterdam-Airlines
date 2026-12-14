@@ -1,8 +1,7 @@
-
 using Microsoft.Data.Sqlite;
 using Dapper;
 
-public class TicketAccess
+public class TicketAccess : IDataAccess<TicketModel>
 {
     private readonly SqliteConnection _connection = new SqliteConnection($"Data Source=DataSources/database.db");
 
@@ -119,4 +118,25 @@ public class TicketAccess
         ).ToList();
     }
 
-}
+    public TicketModel? GetById(Int64 id)
+    {
+        string sql = $@"SELECT 
+                id AS Id, 
+                passenger_id AS PassengerId, 
+                reservation_id AS ReservationId, 
+                seat_id AS SeatId
+            FROM {TicketTable} 
+            WHERE id = @Id;";
+
+        return _connection.QueryFirstOrDefault<TicketModel>(sql, new { Id = id });
+    }
+
+    public void Write(TicketModel ticket)
+    {
+        string sql = $@"
+            INSERT INTO {TicketTable} (passenger_id, reservation_id, seat_id)
+            VALUES (@PassengerId, @ReservationId, @SeatId);";
+
+        _connection.Execute(sql, ticket);
+    }
+}   

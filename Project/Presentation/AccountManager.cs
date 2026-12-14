@@ -1,4 +1,4 @@
-public class AccountManager
+public class AccountManager : ConsoleInput
 {
     private static AccountsLogic accountsLogic = new();
 
@@ -49,36 +49,15 @@ public class AccountManager
             Console.WriteLine("--------------------------------------------------");
             Console.Write($"  Choose an option (1-{backOption}): ");
 
-            string input = Console.ReadLine() ?? "";
+            int choice = ReadInt("  Choose an option", 1, backOption);
 
-            if (int.TryParse(input, out int choice))
+            if (choice == backOption)
             {
-                if (choice == backOption)
-                {
-                    return;
-                }
-                else if (choice >= 1 && choice <= allAccounts.Count)
-                {
-                    AccountModel selectedAccount = allAccounts[choice - 1];
-                    EditAccountMenu(selectedAccount);
-                }
-                else
-                {
-                    Console.WriteLine();
-                    Console.WriteLine("  > Invalid choice. Please choose a number from the list.");
-                    Console.WriteLine();
-                    Console.WriteLine("  Press any key to continue...");
-                    Console.ReadKey();
-                }
+                return;
             }
-            else
-            {
-                Console.WriteLine();
-                Console.WriteLine("  > Please enter a valid number.");
-                Console.WriteLine();
-                Console.WriteLine("  Press any key to continue...");
-                Console.ReadKey();
-            }
+
+            AccountModel selectedAccount = allAccounts[choice - 1];
+            EditAccountMenu(selectedAccount);
         }
     }
 

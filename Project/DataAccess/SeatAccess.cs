@@ -1,7 +1,7 @@
 using Microsoft.Data.Sqlite;
 
 using Dapper;
-public class SeatAccess
+public class SeatAccess : IDataAccess<SeatModel>
 {
     private readonly SqliteConnection _connection = new SqliteConnection($"Data Source=DataSources/database.db");
 
@@ -30,7 +30,7 @@ public class SeatAccess
     }
 
 
-    public SeatModel GetSeatById(Int64 id)
+    public SeatModel? GetById(Int64 id)
     {
         string sql = $@"SELECT id AS Id, seat_number AS SeatNumber, row_number AS RowNumber, price AS Price, is_reserved AS IsReserved
             FROM {Table} WHERE id = @Id";
@@ -134,6 +134,16 @@ public class SeatAccess
         const string sql = "SELECT id FROM Plane ORDER BY id";
 
         return _connection.Query<Int64>(sql).ToList();
+    }
+
+    public void Write(SeatModel seat)
+    {
+        string sql = @"INSERT INTO Seat
+                (plane_id, seat_number, row_number, price, is_reserved, tier)
+            VALUES
+                (@PlaneId, @SeatNumber, @RowNumber, @Price, @IsReserved, @Tier)";
+
+        _connection.Execute(sql, seat);
     }
 
 

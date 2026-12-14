@@ -58,7 +58,7 @@ public class LuggageLogic
         for (int i = 0; i < luggageList.Count; i++)
         {
             luggageList[i].TicketId = ticketId;
-            _luggageAccess.AddLuggage(luggageList[i]);
+            _luggageAccess.Write(luggageList[i]);
         }
 
         double luggageTotal = CalculateTotalLuggagePrice(luggageList);

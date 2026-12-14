@@ -1,7 +1,7 @@
 using Microsoft.Data.Sqlite;
 using Dapper;
 
-public class PlaneAccess
+public class PlaneAccess : IDataAccess<PlaneModel>
 {
 
     private SqliteConnection _connection =
@@ -47,6 +47,14 @@ public class PlaneAccess
                        WHERE id = @Id";
 
         return _connection.QueryFirstOrDefault<PlaneModel>(sql, new { Id = id });
+    }
+
+    public void Write(PlaneModel plane)
+    {
+        string sql = $@"INSERT INTO {Table} (name, model)
+            VALUES (@Name, @Model);";
+
+        _connection.Execute(sql, plane);
     }
 
 }

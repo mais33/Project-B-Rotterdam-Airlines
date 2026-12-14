@@ -3,7 +3,7 @@ using System.Net.Sockets;
 using System.Numerics;
 using System.Security.Cryptography.X509Certificates;
 
-public class EditFlight
+public class EditFlight : ConsoleInput
 {
     private FlightLogic flightLogic = new();
     private AirportLogic airportLogic  = new();
@@ -95,26 +95,13 @@ public class EditFlight
         Console.WriteLine("                  AIRPORTS                        ");
         Console.WriteLine("==================================================");
         Console.WriteLine(AllAirportsOverview());
-        Console.WriteLine("Please enter the starting airport to see available flights");
 
-        string choice = Console.ReadLine() ?? "";
-        List<FlightModel> allFlights = new();
+        List<AirportModel> allAirports = airportLogic.GetAirports();
 
-        if(int.TryParse(choice, out int airportId))
-        {
-            allFlights = flightLogic.GetFlightsByDepartureAirport(airportId);
-        }
-        else
-        {
-            Console.WriteLine();
-            Console.WriteLine("  > Invalid choice. Please choose a number from the list.");
-            Console.WriteLine();
-            Console.WriteLine("  Press any key to continue...");
-            Console.ReadKey();
-        }
+        int choice = ReadInt("Please enter the starting airport to see available flights", min: 1, max: allAirports.Count);
+        AirportModel selectedAirport = allAirports[choice - 1];
 
-
-        return allFlights;
+        return flightLogic.GetFlightsByDepartureAirport(selectedAirport.Id);
     }
 
     
@@ -135,41 +122,17 @@ public class EditFlight
 
     public void AskEditFlight(List<FlightModel> flights)
     {
-        bool entering = true;
-
-        while(entering)
-        {
-            Console.WriteLine(" Enter the corresponding id to edit a flight");
-            string idInput = Console.ReadLine() ?? "";
-
-            if (int.TryParse(idInput, out int choice))
+            if (flights.Count == 0)
             {
-                if(choice > 0)
-                { 
-                    FlightModel flight = flights[choice - 1];
-                    PlaneModel plane = planeLogic.GetPlaneById(flight.PlaneId);
-                    EditMenu(flight, plane);
-                    entering = false;
-                }
-                else
-                {
-                    Console.WriteLine();
-                    Console.WriteLine("  > Invalid choice. Please choose a number from the list.");
-                    Console.WriteLine();
-                    Console.WriteLine("  Press any key to continue...");
-                    Console.ReadKey();
-                }
-            }
-            else
-            {
-                Console.WriteLine();
-                Console.WriteLine("  > Please enter a valid number.");
-                Console.WriteLine();
-                Console.WriteLine("  Press any key to continue...");
-                Console.ReadKey();
+                Console.WriteLine("  > No flights available to edit.");
+                return;
             }
 
-        }
+            int choice = ReadInt(" Enter the corresponding id to edit a flight", 1, flights.Count);
+
+            FlightModel flight = flights[choice - 1];
+            PlaneModel plane = planeLogic.GetPlaneById(flight.PlaneId);
+            EditMenu(flight, plane);
     }
 
     public void EditMenu(FlightModel flight, PlaneModel plane)
@@ -214,14 +177,13 @@ public class EditFlight
             Console.WriteLine($"  [6] Departure date/time: {flight.DepartureDatetime}");
             Console.WriteLine($"  [7] Return");
             Console.WriteLine("--------------------------------------------------");
-            Console.Write("  Choose an option (1-7): ");
 
-            string choice = Console.ReadLine() ?? "";
+            int choice = ReadInt($" Choose an option (1-{menuOptions.Count})", 1, menuOptions.Count);
 
-            if (int.TryParse(choice, out int index) && index > 0 && index <= menuOptions.Count)
-            {
-                menuOptions[index - 1].actionMenu();
-            }
+            if (choice == menuOptions.Count)return;
+
+            menuOptions[choice - 1].actionMenu();
+
         }
 
     }
@@ -236,8 +198,7 @@ public class EditFlight
             new ActionMenu("Return", () => Console.WriteLine("Returning"))
         };
 
-        bool selecting = true;
-        while(selecting)
+        while(true)
         {  
             Console.Clear();
             PlaneModel currentPlane = planeLogic.GetPlaneById(flight.PlaneId);
@@ -246,29 +207,13 @@ public class EditFlight
             Console.WriteLine("  [1] Edit Plane");
             Console.WriteLine("  [2] Return to Edit menu");
             Console.WriteLine("--------------------------------------------------");
-            Console.Write("  Choose an option (1-2): ");
         
 
-            string choice = Console.ReadLine() ?? "";
+            int choice = ReadInt($" Choose an option (1-{menuOptions.Count})", 1, menuOptions.Count);
 
-            if (int.TryParse(choice, out int index) && index > 0 && index <= menuOptions.Count)
-            {
-                if (index == 2)
-                {
-                    selecting = false;
-                }
+            if (choice == 2) return;
 
-                else
-                {
-                    menuOptions[index - 1].actionMenu();
-                }
-            }
-            else
-            {
-                Console.WriteLine("\n  > Please enter a valid number (1-2).");
-                Console.WriteLine("  Press any key to continue...");
-                Console.ReadKey();
-            }
+            menuOptions[choice - 1].actionMenu();
         }
     }
 
@@ -282,8 +227,7 @@ public class EditFlight
             new ActionMenu("Return", () => Console.WriteLine("Returning"))
         };
 
-        bool selecting = true;
-        while(selecting)
+        while(true)
         {  
             Console.Clear();
             AirportModel currentAirport = airportLogic.GetAirportById(flight.StartAirportId);
@@ -292,29 +236,13 @@ public class EditFlight
             Console.WriteLine("  [1] Edit Departure city");
             Console.WriteLine("  [2] Return to Edit menu");
             Console.WriteLine("--------------------------------------------------");
-            Console.Write("  Choose an option (1-2): ");
         
 
-            string choice = Console.ReadLine() ?? "";
+            int choice = ReadInt($" Choose an option (1-{menuOptions.Count})", 1, menuOptions.Count);
 
-            if (int.TryParse(choice, out int index) && index > 0 && index <= menuOptions.Count)
-            {
-                if (index == 2)
-                {
-                    selecting = false;
-                }
+            if(choice == 2)return;
 
-                else
-                {
-                    menuOptions[index - 1].actionMenu();
-                }
-            }
-            else
-            {
-                Console.WriteLine("\n  > Please enter a valid number (1-2).");
-                Console.WriteLine("  Press any key to continue...");
-                Console.ReadKey();
-            }
+            menuOptions[choice - 1].actionMenu();
         }
     }
 

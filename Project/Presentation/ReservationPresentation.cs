@@ -1,5 +1,5 @@
 
-public static class ReservationPresentation
+public class ReservationPresentation : ConsoleInput
 {
     private static ReservationLogic reservationLogic = new ReservationLogic();
     private static FlightLogic flightLogic = new FlightLogic();
@@ -14,37 +14,8 @@ public static class ReservationPresentation
     
     private static FlightModel AskFlight(List<FlightModel> flights)
     {
-
-        while(true)
-        {
-            Console.WriteLine(" Enter the corresponding id to select a flight");
-            string idInput = Console.ReadLine() ?? "";
-
-            if (int.TryParse(idInput, out int choice))
-            {
-                if(choice > 0 && choice <= flights.Count)
-                { 
-                    return flights[choice - 1];
-                }
-                else
-                {
-                    Console.WriteLine();
-                    Console.WriteLine("  > Invalid choice. Please choose a number from the list.");
-                    Console.WriteLine();
-                    Console.WriteLine("  Press any key to continue...");
-                    Console.ReadKey();
-                }
-            }
-            else
-            {
-                Console.WriteLine();
-                Console.WriteLine("  > Please enter a valid number.");
-                Console.WriteLine();
-                Console.WriteLine("  Press any key to continue...");
-                Console.ReadKey();
-            }
-        }
-
+        int choice = ReadInt(" Enter the corresponding id to select a flight", 1, flights.Count);
+        return flights[choice - 1];
     }
     private static void FlightsOverview(List<FlightModel> flights)
     {
@@ -867,27 +838,7 @@ public static class ReservationPresentation
     private static int ReadFoodMenuChoice(
         int numberOfOptions)
     {
-        while (true)
-        {
-            Console.Write("  Enter your choice: ");
-
-            string? input = Console.ReadLine();
-
-            if (input == null)
-            {
-                return 0;
-            }
-
-            if (int.TryParse(input, out int choice) &&
-                choice >= 0 &&
-                choice <= numberOfOptions)
-            {
-                return choice;
-            }
-
-            Console.WriteLine(
-                "  > Invalid choice. Please try again.");
-        }
+        return ReadInt("  Enter your choice", 0, numberOfOptions);
     }
 
     private static AirportModel AskCity(string label)

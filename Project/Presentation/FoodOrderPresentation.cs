@@ -1,5 +1,5 @@
 
-public class FoodOrderPresentation
+public class FoodOrderPresentation : ConsoleInput
 {
     private readonly FoodOrderLogic _foodLogic =
         new FoodOrderLogic();
@@ -196,51 +196,13 @@ public class FoodOrderPresentation
     // Reads a valid numbered menu choice.
     private int ReadChoice(int numberOfOptions)
     {
-        while (true)
-        {
-            Console.Write("Enter your choice: ");
-
-            string? input = Console.ReadLine();
-
-            if (input == null)
-            {
-                return 0;
-            }
-
-            if (int.TryParse(input, out int choice) &&
-                choice >= 0 &&
-                choice <= numberOfOptions)
-            {
-                return choice;
-            }
-
-            Console.WriteLine("Invalid choice. Try again.");
-        }
+        return ReadInt("Enter your choice: ", 1, numberOfOptions); 
     }
 
     // Reads a valid quantity.
     private int ReadQuantity()
     {
-        while (true)
-        {
-            Console.Write("Enter quantity: ");
-
-            string? input = Console.ReadLine();
-
-            if (input == null)
-            {
-                return 0;
-            }
-
-            if (int.TryParse(input, out int quantity) &&
-                _foodLogic.IsValidQuantity(quantity))
-            {
-                return quantity;
-            }
-
-            Console.WriteLine(
-                "Quantity must be a positive whole number.");
-        }
+        return ReadInt("Enter quantity: ", 1, int.MaxValue);
     }
 
     // Retrieves products from both categories.

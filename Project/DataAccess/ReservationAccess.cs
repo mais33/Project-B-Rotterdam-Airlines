@@ -2,10 +2,12 @@
 using Microsoft.Data.Sqlite;
 using Dapper;
 
-public class ReservationAccess
+public class ReservationAccess : IDataAccess<ReservationModel>
 {
     private readonly SqliteConnection _connection =
         new SqliteConnection("Data Source=DataSources/database.db");
+
+    private const string Table = "Reservation";
 
     public void CreatePassengerReservationTable()
     {
@@ -565,5 +567,30 @@ public class ReservationAccess
         }
 
         return reservations.Values.ToList();
+    }
+
+    public ReservationModel? GetById(Int64 id)
+    {
+        string sql = $@"SELECT 
+                id AS Id, 
+                account_id AS AccountId, 
+                flight_id AS FlightId, 
+                ticket_price AS TicketPrice, 
+                status AS Status, 
+                booking_group_id AS BookingGroupId
+            FROM {Table} 
+            WHERE id = @Id;";
+
+        return _connection.QueryFirstOrDefault<ReservationModel>(sql, new { Id = id });
+    }
+
+    public void Write(ReservationModel reservation)
+    {
+        string sql = @"INSERT INTO Reservation
+                (account_id, flight_id, ticket_price, status, booking_group_id)
+            VALUES
+                (@AccountId, @FlightId, @TicketPrice, @Status, @BookingGroupId);";
+
+        _connection.Execute(sql, reservation);
     }
 }

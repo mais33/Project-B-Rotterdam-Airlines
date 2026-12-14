@@ -1,7 +1,7 @@
 using Microsoft.Data.Sqlite;
 using Dapper;
 
-public class FlightAccess
+public class FlightAccess : IDataAccess<FlightModel>
 {
     private SqliteConnection _connection =
         new SqliteConnection("Data Source=DataSources/database.db");
@@ -75,6 +75,16 @@ public class FlightAccess
                         arrival_datetime = @ArrivalDatetime, 
                         departure_datetime = @DepartureDatetime 
                     WHERE id = @Id";
+
+        _connection.Execute(sql, flight);
+    }
+
+    public void Write(FlightModel flight)
+    {
+        string sql = @"INSERT INTO Flight 
+                        (plane_id, start_airport_id, destination_id, price, arrival_datetime, departure_datetime) 
+                       VALUES 
+                        (@PlaneId, @StartAirportId, @DestinationId, @Price, @ArrivalDatetime, @DepartureDatetime);";
 
         _connection.Execute(sql, flight);
     }

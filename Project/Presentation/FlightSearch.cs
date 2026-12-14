@@ -156,10 +156,9 @@ public static class FlightSearch
     {
         while (true)
         {
-            Console.Write("  Passengers:      ");
-            string input = Console.ReadLine() ?? "";
+            int passengerCount = ConsoleInput.ReadInt("  Passengers      ", 1, int.MaxValue);
 
-            if (int.TryParse(input, out int passengerCount) && reservationLogic.IsValidPassengerCount(passengerCount))
+            if (reservationLogic.IsValidPassengerCount(passengerCount))
             {
                 return passengerCount;
             }
